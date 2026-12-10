@@ -11,7 +11,9 @@ export default function MapPage() {
         <Link href="/" className="font-semibold">
           Farmers for the Future
         </Link>
-        <span className="text-sm text-stone-300">Field map</span>
+        <Link href="/farm" className="text-sm text-stone-300 hover:text-white">
+          Farm profit
+        </Link>
       </header>
       <FieldMap />
     </div>

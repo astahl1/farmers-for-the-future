@@ -30,8 +30,11 @@ thread.
 - **Profit calculator** (`src/lib/profit.ts`): cost per acre by category,
   revenue, profit, break-even price and yield, with tests.
 
-Not yet: sign-in (everything belongs to one default farm for now), a farm-wide
-profit view across fields, weather and planting alerts.
+- **Farm profit** (`/farm`): every field for a crop year ranked by profit per
+  acre, farm totals, results by crop, and costs per planted acre by category.
+
+Not yet: sign-in (everything belongs to one default farm for now),
+weather and planting alerts.
 
 ## Run it locally
 

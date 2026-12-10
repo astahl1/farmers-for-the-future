@@ -14,6 +14,9 @@ export default function Home() {
       >
         Open the field map
       </Link>
+      <Link href="/farm" className="w-fit font-semibold text-green-900 underline">
+        See farm profit
+      </Link>
     </main>
   );
 }

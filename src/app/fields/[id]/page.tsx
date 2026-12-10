@@ -16,9 +16,14 @@ export default function FieldPage(props: PageProps<"/fields/[id]">) {
         <Link href="/" className="font-semibold">
           Farmers for the Future
         </Link>
-        <Link href="/map" className="text-sm text-stone-300 hover:text-white">
-          Back to field map
-        </Link>
+        <nav className="flex gap-4 text-sm text-stone-300">
+          <Link href="/farm" className="hover:text-white">
+            Farm profit
+          </Link>
+          <Link href="/map" className="hover:text-white">
+            Field map
+          </Link>
+        </nav>
       </header>
       {/* The field's records are read fresh on every request, so they stream in. */}
       <Suspense fallback={<p className="mx-auto w-full max-w-6xl px-6 py-6 text-stone-600">Loading field…</p>}>
