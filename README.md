@@ -33,8 +33,20 @@ thread.
 - **Farm profit** (`/farm`): every field for a crop year ranked by profit per
   acre, farm totals, results by crop, and costs per planted acre by category.
 
-Not yet: sign-in (everything belongs to one default farm for now),
-weather and planting alerts.
+- **Sign-in** (`/signup`, `/login`): email and password accounts. Each
+  account gets its own farm, and every page and API call only sees that
+  farm's data. Passwords are hashed with scrypt; sessions are random tokens
+  in an HttpOnly cookie, stored hashed in the database, good for 30 days.
+  Failed sign-ins are rate limited in memory (one server only for now).
+
+- **Planting** (`/planting`): for each field, the soil temperature at about
+  2 inches and the 7-day forecast from Open-Meteo, checked against the crop
+  planned for the coming season: Plant now, Getting close (with the likely
+  date), Wait (too cold, too wet, cold snap or frost coming), or Off season.
+  Rules live in `src/lib/planting/rules.ts`, with tests.
+
+Not yet: password reset by email, inviting a second person to a farm,
+planting alerts sent by email or text.
 
 ## Run it locally
 
@@ -50,6 +62,8 @@ npm run dev                 # http://localhost:3000
 
 To try parcel lookup without network access to the state service, set
 `PARCEL_DEMO_DATA=1` in `.env.local` and search Steuben County for `123.00-1-5`.
+Set `WEATHER_DEMO_DATA=1` to see the planting page with made-up early-May
+weather.
 
 ## Scripts
 

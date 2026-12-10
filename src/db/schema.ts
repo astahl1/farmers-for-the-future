@@ -36,8 +36,36 @@ export const inputCategory = pgEnum("input_category", [
   "other",
 ]);
 
+/** A person who signs in. Email is stored lowercased. */
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  /** scrypt hash; see src/lib/auth/password.ts. */
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A signed-in browser. The id is the SHA-256 of the cookie token, so a leaked table can't be replayed. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
 export const farms = pgTable("farms", {
   id: uuid("id").primaryKey().defaultRandom(),
+  /** The account that owns the farm. One farm per account for now. */
+  ownerId: uuid("owner_id")
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   county: text("county"),
   state: text("state"),

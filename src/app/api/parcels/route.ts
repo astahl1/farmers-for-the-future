@@ -1,11 +1,14 @@
+import { unauthorized } from "@/lib/api";
+import { sessionFarmId } from "@/lib/auth/session";
 import { z } from "zod";
-import { createField, getDefaultFarmId } from "@/db/fields";
+import { createField } from "@/db/fields";
 import { listParcels, saveParcel } from "@/db/parcels";
 import { providerFor, ParcelLookupError } from "@/lib/parcels";
 import { parcelQuery } from "./schemas";
 
 export async function GET() {
-  const farmId = await getDefaultFarmId();
+  const farmId = await sessionFarmId();
+  if (!farmId) return unauthorized();
   return Response.json({ parcels: await listParcels(farmId) });
 }
 
@@ -21,6 +24,8 @@ const addParcel = parcelQuery.extend({
  * saved boundary and owner come from the data source, not from the browser.
  */
 export async function POST(request: Request) {
+  const farmId = await sessionFarmId();
+  if (!farmId) return unauthorized();
   const parsed = addParcel.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message }, { status: 400 });
   const q = parsed.data;
@@ -41,7 +46,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "That tax map ID matches more than one parcel. Pick the town." }, { status: 409 });
 
   const parcel = matches[0];
-  const farmId = await getDefaultFarmId();
   const saved = await saveParcel(farmId, parcel);
   const field = q.fieldName && parcel.geometry ? await createField(farmId, q.fieldName, parcel.geometry) : null;
   return Response.json({ parcel: saved, field }, { status: 201 });
