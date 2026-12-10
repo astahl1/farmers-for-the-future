@@ -1,6 +1,6 @@
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "./index";
-import { farms, fields } from "./schema";
+import { fields } from "./schema";
 import type { PolygonGeometry } from "@/lib/geo";
 import { SQ_METERS_PER_ACRE } from "@/lib/geo";
 
@@ -9,17 +9,6 @@ export interface FieldSummary {
   name: string;
   acres: number;
   geometry: PolygonGeometry;
-}
-
-/**
- * Until sign-in lands, everything belongs to one farm. Replace with the
- * signed-in account's farm when auth is added.
- */
-export async function getDefaultFarmId(): Promise<string> {
-  const existing = await db.select({ id: farms.id }).from(farms).orderBy(asc(farms.createdAt)).limit(1);
-  if (existing[0]) return existing[0].id;
-  const [created] = await db.insert(farms).values({ name: "My farm" }).returning({ id: farms.id });
-  return created.id;
 }
 
 export async function listFields(farmId: string): Promise<FieldSummary[]> {

@@ -1,5 +1,6 @@
 import { z, type ZodType } from "zod";
 
+export const unauthorized = () => Response.json({ error: "Sign in to continue." }, { status: 401 });
 export const notFound = () => Response.json({ error: "Not found." }, { status: 404 });
 export const isUuid = (id: string) => z.uuid().safeParse(id).success;
 

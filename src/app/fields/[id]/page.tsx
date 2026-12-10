@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import AccountMenu from "@/components/auth/AccountMenu";
 import FieldRecords from "@/components/records/FieldRecords";
-import { getDefaultFarmId } from "@/db/fields";
 import { getField } from "@/db/records";
 import { isUuid } from "@/lib/api";
+import { requireAccount } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Field records · Farmers for the Future" };
 
@@ -16,13 +17,14 @@ export default function FieldPage(props: PageProps<"/fields/[id]">) {
         <Link href="/" className="font-semibold">
           Farmers for the Future
         </Link>
-        <nav className="flex gap-4 text-sm text-stone-300">
+        <nav className="flex items-center gap-4 text-sm text-stone-300">
           <Link href="/farm" className="hover:text-white">
             Farm profit
           </Link>
           <Link href="/map" className="hover:text-white">
             Field map
           </Link>
+          <AccountMenu next="/farm" />
         </nav>
       </header>
       {/* The field's records are read fresh on every request, so they stream in. */}
@@ -36,7 +38,8 @@ export default function FieldPage(props: PageProps<"/fields/[id]">) {
 async function FieldContent({ params }: { params: PageProps<"/fields/[id]">["params"] }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const field = await getField(await getDefaultFarmId(), id);
+  const account = await requireAccount(`/fields/${id}`);
+  const field = await getField(account.farmId, id);
   if (!field) notFound();
   return <FieldRecords initialField={field} />;
 }
