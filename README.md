@@ -9,9 +9,18 @@ thread.
 
 ## What works today
 
-- **Field map** (`/map`): draw field boundaries on satellite imagery, name and
-  save them, see acres, zoom to and delete fields. Acres are computed on the
-  server with PostGIS (geodesic area) and self-intersecting drawings are repaired.
+- **Field map** (`/map`): trace field boundaries on aerial photos (New York's
+  6-12 inch orthoimagery up close, USDA NAIP elsewhere), with the acreage shown
+  live while tracing; name and save them, zoom to and delete fields. Saved acres
+  are computed with PostGIS (geodesic area) and self-intersecting drawings are
+  repaired.
+- **Map layers**: switch between aerial photos and the USGS topo map, and turn
+  on terrain shading, contour lines (USGS 3DEP), mapped wetlands (USFWS NWI)
+  and wet soils.
+- **Wet spots**: each field is checked against the USDA soil survey (SSURGO,
+  via Soil Data Access). Soils are rated by drainage class, hydric share,
+  flooding and ponding, shaded on the map, and summarized per field (for
+  example "56 ac often wet (32%)"). Rules in `src/lib/soils/classify.ts`.
 - **Parcel lookup by tax map ID (New York pilot)**: pick a county, type the
   tax map ID (print key) from the tax bill, preview the parcel on the map, and
   add it to the farm, optionally as a field. Data comes from New York State's
@@ -62,6 +71,7 @@ npm run dev                 # http://localhost:3000
 
 To try parcel lookup without network access to the state service, set
 `PARCEL_DEMO_DATA=1` in `.env.local` and search Steuben County for `123.00-1-5`.
+Set `SOIL_DEMO_DATA=1` for made-up soils when the USDA service can't be reached.
 Set `WEATHER_DEMO_DATA=1` to see the planting page with made-up early-May
 weather.
 
@@ -77,8 +87,9 @@ weather.
 
 ## Notes
 
-- The satellite imagery is Esri World Imagery, fine for development. Production
-  needs a licensed imagery provider (Mapbox or MapTiler) before launch.
+- All map layers are free public services (USGS, USDA, USFWS, NYS) that allow
+  tracing. Google satellite imagery isn't used: Google's terms bar creating map
+  data by tracing its imagery.
 - MapLibre's web worker is copied into `public/vendor/` on `npm install`
   (`scripts/copy-maplibre-worker.mjs`); Next.js can't serve it from
   `node_modules` directly.
