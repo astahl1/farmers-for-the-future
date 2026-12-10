@@ -105,8 +105,12 @@ export const seasons = pgTable(
     variety: text("variety"),
     plantingDate: date("planting_date"),
     harvestDate: date("harvest_date"),
+    /** Yield per acre in yieldUnit (bu for grain, ton for hay). Column name predates yieldUnit. */
     yieldBuPerAcre: numeric("yield_bu_per_acre", { precision: 8, scale: 2 }),
+    /** Sale price per yieldUnit. */
     salePricePerBu: numeric("sale_price_per_bu", { precision: 8, scale: 4 }),
+    yieldUnit: text("yield_unit").notNull().default("bu"),
+    notes: text("notes"),
   },
   (t) => [unique().on(t.fieldId, t.year)],
 );
@@ -119,7 +123,7 @@ export const products = pgTable("products", {
   category: inputCategory("category").notNull(),
   unit: text("unit").notNull(),
   defaultUnitCost: numeric("default_unit_cost", { precision: 10, scale: 4 }),
-});
+}, (t) => [unique("products_farm_name_category_unique").on(t.farmId, t.name, t.category).nullsNotDistinct()]);
 
 /** Fertilizer, seed, chemical or custom work applied to a season. */
 export const inputApplications = pgTable("input_applications", {

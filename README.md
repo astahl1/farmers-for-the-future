@@ -19,13 +19,19 @@ thread.
   (the list is in `src/lib/parcels/nys.ts`). Other counties can be added from
   their own GIS in `src/lib/parcels/counties.ts`, and Regrid covers other states
   when `REGRID_API_TOKEN` is set.
+- **Field records** (`/fields/<id>`, "Records" in the field list): one season
+  per crop year with crop, variety, planting and harvest dates, yield and sale
+  price; a log of seed, fertilizer and spray inputs (saved products fill in
+  their unit and last price); hours and custom-hire work; the field's land
+  cost; and a live profit summary (revenue, cost and profit per acre,
+  break-even, cost by category).
 - **Data model** for farms, parcels, fields, seasons (field-years), input
   applications, labor and a product catalog (`src/db/schema.ts`).
 - **Profit calculator** (`src/lib/profit.ts`): cost per acre by category,
   revenue, profit, break-even price and yield, with tests.
 
-Not yet: sign-in (everything belongs to one default farm for now), crop and
-input entry screens, weather and planting alerts.
+Not yet: sign-in (everything belongs to one default farm for now), a farm-wide
+profit view across fields, weather and planting alerts.
 
 ## Run it locally
 
