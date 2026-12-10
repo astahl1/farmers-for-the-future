@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AccountMenu from "@/components/auth/AccountMenu";
 import FieldMap from "@/components/FieldMap";
 
 export const metadata: Metadata = { title: "Field map · Farmers for the Future" };
@@ -11,9 +12,12 @@ export default function MapPage() {
         <Link href="/" className="font-semibold">
           Farmers for the Future
         </Link>
-        <Link href="/farm" className="text-sm text-stone-300 hover:text-white">
-          Farm profit
-        </Link>
+        <nav className="flex items-center gap-4 text-sm text-stone-300">
+          <Link href="/farm" className="hover:text-white">
+            Farm profit
+          </Link>
+          <AccountMenu next="/map" />
+        </nav>
       </header>
       <FieldMap />
     </div>

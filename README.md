@@ -33,7 +33,13 @@ thread.
 - **Farm profit** (`/farm`): every field for a crop year ranked by profit per
   acre, farm totals, results by crop, and costs per planted acre by category.
 
-Not yet: sign-in (everything belongs to one default farm for now),
+- **Sign-in** (`/signup`, `/login`): email and password accounts. Each
+  account gets its own farm, and every page and API call only sees that
+  farm's data. Passwords are hashed with scrypt; sessions are random tokens
+  in an HttpOnly cookie, stored hashed in the database, good for 30 days.
+  Failed sign-ins are rate limited in memory (one server only for now).
+
+Not yet: password reset by email, inviting a second person to a farm,
 weather and planting alerts.
 
 ## Run it locally

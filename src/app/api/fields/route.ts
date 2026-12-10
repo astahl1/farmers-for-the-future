@@ -1,9 +1,12 @@
+import { unauthorized } from "@/lib/api";
+import { sessionFarmId } from "@/lib/auth/session";
 import { z } from "zod";
-import { createField, getDefaultFarmId, listFields } from "@/db/fields";
+import { createField, listFields } from "@/db/fields";
 import { polygonGeometry } from "@/lib/geo";
 
 export async function GET() {
-  const farmId = await getDefaultFarmId();
+  const farmId = await sessionFarmId();
+  if (!farmId) return unauthorized();
   return Response.json({ fields: await listFields(farmId) });
 }
 
@@ -13,11 +16,12 @@ const newField = z.object({
 });
 
 export async function POST(request: Request) {
+  const farmId = await sessionFarmId();
+  if (!farmId) return unauthorized();
   const parsed = newField.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid field." }, { status: 400 });
   }
-  const farmId = await getDefaultFarmId();
   const field = await createField(farmId, parsed.data.name, parsed.data.geometry);
   return Response.json({ field }, { status: 201 });
 }

@@ -1,9 +1,12 @@
+import { unauthorized } from "@/lib/api";
+import { sessionFarmId } from "@/lib/auth/session";
 import { providerFor, ParcelLookupError } from "@/lib/parcels";
 import { acresOf } from "@/lib/geo";
 import { parcelQuery } from "../schemas";
 
 /** Look up tax parcels by tax map ID without saving anything. */
 export async function POST(request: Request) {
+  if (!(await sessionFarmId())) return unauthorized();
   const parsed = parcelQuery.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message }, { status: 400 });
   const q = parsed.data;

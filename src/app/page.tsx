@@ -14,9 +14,18 @@ export default function Home() {
       >
         Open the field map
       </Link>
-      <Link href="/farm" className="w-fit font-semibold text-green-900 underline">
-        See farm profit
-      </Link>
+      <div className="flex flex-wrap items-center gap-4">
+        <Link href="/farm" className="font-semibold text-green-900 underline">
+          See farm profit
+        </Link>
+        <span className="text-stone-500">·</span>
+        <Link href="/signup" className="font-semibold text-green-900 underline">
+          Create an account
+        </Link>
+        <Link href="/login" className="font-semibold text-green-900 underline">
+          Sign in
+        </Link>
+      </div>
     </main>
   );
 }
