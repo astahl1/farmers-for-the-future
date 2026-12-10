@@ -3,6 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import type { TerraDraw } from "terra-draw";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { acresOf, type PolygonGeometry } from "@/lib/geo";
 import ParcelSearch, { type FoundParcel } from "./ParcelSearch";
@@ -388,6 +389,12 @@ export default function FieldMap() {
                 <span className="block font-semibold">{f.name}</span>
                 <span className="block text-sm text-stone-600">{f.acres.toFixed(1)} acres</span>
               </button>
+              <Link
+                href={`/fields/${f.id}`}
+                className="flex min-h-11 items-center px-2 text-sm font-semibold text-green-800 hover:underline"
+              >
+                Records
+              </Link>
               <button
                 type="button"
                 onClick={() => remove(f)}
