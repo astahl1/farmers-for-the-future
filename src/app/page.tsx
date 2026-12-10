@@ -18,6 +18,9 @@ export default function Home() {
         <Link href="/farm" className="font-semibold text-green-900 underline">
           See farm profit
         </Link>
+        <Link href="/planting" className="font-semibold text-green-900 underline">
+          When to plant
+        </Link>
         <span className="text-stone-500">·</span>
         <Link href="/signup" className="font-semibold text-green-900 underline">
           Create an account
