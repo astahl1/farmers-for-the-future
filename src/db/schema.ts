@@ -52,7 +52,13 @@ export const parcels = pgTable(
     farmId: uuid("farm_id")
       .notNull()
       .references(() => farms.id, { onDelete: "cascade" }),
+    /** Tax map ID as the county writes it (NY: the print key, e.g. 123.00-1-5). */
     apn: text("apn").notNull(),
+    state: text("state"),
+    county: text("county"),
+    municipality: text("municipality"),
+    /** New York municipality code; SWIS + print key is unique statewide. */
+    swis: text("swis"),
     countyFips: text("county_fips"),
     ownerName: text("owner_name"),
     deededAcres: numeric("deeded_acres", { precision: 10, scale: 2 }),
@@ -60,8 +66,11 @@ export const parcels = pgTable(
     /** Cash rent, or for owned land the yearly taxes plus interest, $ per acre. */
     landCostPerAcre: numeric("land_cost_per_acre", { precision: 10, scale: 2 }),
     boundary: multiPolygon("boundary"),
+    /** Which data service the record came from. */
+    source: text("source"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [unique().on(t.farmId, t.apn), index("parcels_boundary_gix").using("gist", t.boundary)],
+  (t) => [unique("parcels_farm_location_apn_unique").on(t.farmId, t.state, t.county, t.swis, t.apn).nullsNotDistinct(), index("parcels_boundary_gix").using("gist", t.boundary)],
 );
 
 /** A field the farmer manages as one unit; it may cover parts of several parcels. */

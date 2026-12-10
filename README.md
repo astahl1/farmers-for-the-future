@@ -12,13 +12,20 @@ thread.
 - **Field map** (`/map`): draw field boundaries on satellite imagery, name and
   save them, see acres, zoom to and delete fields. Acres are computed on the
   server with PostGIS (geodesic area) and self-intersecting drawings are repaired.
+- **Parcel lookup by tax map ID (New York pilot)**: pick a county, type the
+  tax map ID (print key) from the tax bill, preview the parcel on the map, and
+  add it to the farm, optionally as a field. Data comes from New York State's
+  free public tax parcel layer, which covers the counties that share their data
+  (the list is in `src/lib/parcels/nys.ts`). Other counties can be added from
+  their own GIS in `src/lib/parcels/counties.ts`, and Regrid covers other states
+  when `REGRID_API_TOKEN` is set.
 - **Data model** for farms, parcels, fields, seasons (field-years), input
   applications, labor and a product catalog (`src/db/schema.ts`).
 - **Profit calculator** (`src/lib/profit.ts`): cost per acre by category,
   revenue, profit, break-even price and yield, with tests.
 
-Not yet: sign-in (everything belongs to one default farm for now), parcel
-lookup, crop and input entry screens, weather and planting alerts.
+Not yet: sign-in (everything belongs to one default farm for now), crop and
+input entry screens, weather and planting alerts.
 
 ## Run it locally
 
@@ -31,6 +38,9 @@ docker compose up -d        # Postgres + PostGIS on localhost:5432
 npm run db:migrate
 npm run dev                 # http://localhost:3000
 ```
+
+To try parcel lookup without network access to the state service, set
+`PARCEL_DEMO_DATA=1` in `.env.local` and search Steuben County for `123.00-1-5`.
 
 ## Scripts
 

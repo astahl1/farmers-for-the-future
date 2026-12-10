@@ -5,6 +5,7 @@ import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import type { TerraDraw } from "terra-draw";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { acresOf, type PolygonGeometry } from "@/lib/geo";
+import ParcelSearch, { type FoundParcel } from "./ParcelSearch";
 
 interface Field {
   id: string;
@@ -19,21 +20,47 @@ interface Pending {
   acres: number;
 }
 
-// Central Iowa. Later this centers on the farm's county.
-const START = { center: [-93.62, 42.03] as [number, number], zoom: 13 };
+// New York pilot: start on the whole state; the map zooms to the farm once it has fields.
+const START = { center: [-75.8, 42.9] as [number, number], zoom: 6.3 };
+
+interface SavedParcel {
+  id: string;
+  apn: string;
+  geometry: PolygonGeometry | null;
+}
+
+const outlines = (items: { geometry: PolygonGeometry | null; apn: string }[]) => ({
+  type: "FeatureCollection" as const,
+  features: items
+    .filter((p) => p.geometry)
+    .map((p) => ({ type: "Feature" as const, properties: { label: p.apn }, geometry: p.geometry! })),
+});
 
 const toCollection = (fields: Field[]) => ({
   type: "FeatureCollection" as const,
   features: fields.map((f) => ({
     type: "Feature" as const,
     id: f.id,
-    properties: { id: f.id, label: `${f.name}\n${f.acres.toFixed(1)} ac` },
+    properties: { id: f.id },
     geometry: f.geometry,
   })),
 });
 
-function boundsOf(geometry: PolygonGeometry): [[number, number], [number, number]] {
-  const polys = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+/** One label point per field (polygon labels repeat on every map tile). */
+const labelPoints = (fields: Field[]) => ({
+  type: "FeatureCollection" as const,
+  features: fields.map((f) => {
+    const [[x0, y0], [x1, y1]] = boundsOf(f.geometry);
+    return {
+      type: "Feature" as const,
+      properties: { label: `${f.name}\n${f.acres.toFixed(1)} ac` },
+      geometry: { type: "Point" as const, coordinates: [(x0 + x1) / 2, (y0 + y1) / 2] },
+    };
+  }),
+});
+
+function boundsOf(...geometries: PolygonGeometry[]): [[number, number], [number, number]] {
+  const polys = geometries.flatMap((g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates));
   let [minX, minY, maxX, maxY] = [180, 90, -180, -90];
   for (const poly of polys)
     for (const [x, y] of poly[0]) {
@@ -59,6 +86,10 @@ export default function FieldMap() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<"draw" | "parcel">("parcel");
+  const [parcels, setParcels] = useState<SavedParcel[]>([]);
+  const [preview, setPreview] = useState<FoundParcel[]>([]);
+  const fitted = useRef(false);
 
   // Set up the map and the drawing tool once.
   useEffect(() => {
@@ -104,10 +135,31 @@ export default function FieldMap() {
           source: "fields",
           paint: { "line-color": "#ffffff", "line-width": 2 },
         });
+        map.addSource("parcels", { type: "geojson", data: outlines([]) });
+        map.addLayer({
+          id: "parcels-line",
+          type: "line",
+          source: "parcels",
+          paint: { "line-color": "#f5f0dc", "line-width": 1.5, "line-dasharray": [2, 2] },
+        });
+        map.addSource("preview", { type: "geojson", data: outlines([]) });
+        map.addLayer({
+          id: "preview-fill",
+          type: "fill",
+          source: "preview",
+          paint: { "fill-color": "#f0c419", "fill-opacity": 0.25 },
+        });
+        map.addLayer({
+          id: "preview-line",
+          type: "line",
+          source: "preview",
+          paint: { "line-color": "#f0c419", "line-width": 3 },
+        });
+        map.addSource("field-labels", { type: "geojson", data: labelPoints([]) });
         map.addLayer({
           id: "fields-label",
           type: "symbol",
-          source: "fields",
+          source: "field-labels",
           layout: { "text-field": ["get", "label"], "text-font": ["Open Sans Semibold"], "text-size": 13 },
           paint: { "text-color": "#ffffff", "text-halo-color": "#1c2b22", "text-halo-width": 1.5 },
         });
@@ -140,19 +192,51 @@ export default function FieldMap() {
     };
   }, []);
 
-  // Load saved fields.
+  // Load saved fields and parcels.
   useEffect(() => {
     fetch("/api/fields")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Could not load fields."))))
       .then((d: { fields: Field[] }) => setFields(d.fields))
       .catch((e: Error) => setError(e.message));
+    fetch("/api/parcels")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Could not load parcels."))))
+      .then((d: { parcels: SavedParcel[] }) => setParcels(d.parcels))
+      .catch((e: Error) => setError(e.message));
   }, []);
 
-  // Keep the map's field layer in step with the list.
+  // Keep the map's layers in step with the lists.
   useEffect(() => {
     if (!ready) return;
     (mapRef.current?.getSource("fields") as GeoJSONSource | undefined)?.setData(toCollection(fields));
+    (mapRef.current?.getSource("field-labels") as GeoJSONSource | undefined)?.setData(labelPoints(fields));
+    // The first time fields arrive, zoom the map to the farm.
+    if (!fitted.current && fields.length > 0) {
+      fitted.current = true;
+      mapRef.current?.fitBounds(boundsOf(...fields.map((f) => f.geometry)), { padding: 60, maxZoom: 16, duration: 0 });
+    }
   }, [fields, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    (mapRef.current?.getSource("parcels") as GeoJSONSource | undefined)?.setData(outlines(parcels));
+  }, [parcels, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    (mapRef.current?.getSource("preview") as GeoJSONSource | undefined)?.setData(outlines(preview));
+  }, [preview, ready]);
+
+  const showPreview = useCallback((found: FoundParcel[], focus?: FoundParcel) => {
+    setPreview(found);
+    const target = (focus ? [focus] : found).map((p) => p.geometry).filter((g): g is PolygonGeometry => g != null);
+    if (target.length) mapRef.current?.fitBounds(boundsOf(...target), { padding: 80, maxZoom: 16 });
+  }, []);
+
+  const parcelAdded = useCallback((result: { parcel: unknown; field: unknown | null }) => {
+    const parcel = result.parcel as SavedParcel;
+    setParcels((ps) => [...ps.filter((p) => p.id !== parcel.id), parcel]);
+    if (result.field) setFields((fs) => [...fs, result.field as Field].sort((a, b) => a.name.localeCompare(b.name)));
+  }, []);
 
   const startDrawing = () => {
     setError(null);
@@ -223,7 +307,33 @@ export default function FieldMap() {
           </span>
         </div>
 
-        {!pending && (
+        <div role="tablist" aria-label="How to add land" className="grid grid-cols-2 gap-1 rounded-lg bg-stone-100 p-1">
+          <button
+            role="tab"
+            type="button"
+            aria-selected={tab === "parcel"}
+            onClick={() => setTab("parcel")}
+            className={`min-h-11 rounded-md text-sm font-semibold ${tab === "parcel" ? "bg-white shadow" : "text-stone-600"}`}
+          >
+            Tax map ID
+          </button>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={tab === "draw"}
+            onClick={() => {
+              setTab("draw");
+              setPreview([]);
+            }}
+            className={`min-h-11 rounded-md text-sm font-semibold ${tab === "draw" ? "bg-white shadow" : "text-stone-600"}`}
+          >
+            Draw on map
+          </button>
+        </div>
+
+        {tab === "parcel" && <ParcelSearch onPreview={showPreview} onAdded={parcelAdded} />}
+
+        {tab === "draw" && !pending && (
           <button
             type="button"
             onClick={drawing ? discardPending : startDrawing}
@@ -234,7 +344,7 @@ export default function FieldMap() {
           </button>
         )}
 
-        {pending && (
+        {tab === "draw" && pending && (
           <form onSubmit={save} className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4">
             <p className="text-sm">
               New field: <strong>{pending.acres.toFixed(1)} acres</strong>
@@ -270,6 +380,7 @@ export default function FieldMap() {
           </p>
         )}
 
+        <h3 className="mt-2 border-t border-stone-200 pt-4 text-base font-semibold">Your fields</h3>
         <ul className="flex flex-col gap-2">
           {fields.map((f) => (
             <li key={f.id} className="flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50">
@@ -288,7 +399,7 @@ export default function FieldMap() {
             </li>
           ))}
           {fields.length === 0 && !pending && (
-            <li className="text-sm text-stone-600">No fields yet. Draw your first field on the map.</li>
+            <li className="text-sm text-stone-600">No fields yet. Add one by tax map ID or draw it on the map.</li>
           )}
         </ul>
       </aside>
