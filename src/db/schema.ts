@@ -1,0 +1,143 @@
+import {
+  boolean,
+  customType,
+  date,
+  index,
+  integer,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * PostGIS MultiPolygon in WGS84 (lat/long). Read it with ST_AsGeoJSON and
+ * write it with ST_GeomFromGeoJSON; see src/db/fields.ts.
+ */
+const multiPolygon = customType<{ data: string; driverData: string }>({
+  dataType() {
+    return "geometry(MultiPolygon, 4326)";
+  },
+});
+
+export const tenure = pgEnum("tenure", ["owned", "cash_rent", "share_rent"]);
+
+export const inputCategory = pgEnum("input_category", [
+  "seed",
+  "fertilizer",
+  "herbicide",
+  "pesticide",
+  "fungicide",
+  "other_spray",
+  "custom_work",
+  "other",
+]);
+
+export const farms = pgTable("farms", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  county: text("county"),
+  state: text("state"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A tax parcel the farm owns or rents, as found by APN or on the map. */
+export const parcels = pgTable(
+  "parcels",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    apn: text("apn").notNull(),
+    countyFips: text("county_fips"),
+    ownerName: text("owner_name"),
+    deededAcres: numeric("deeded_acres", { precision: 10, scale: 2 }),
+    tenure: tenure("tenure").notNull().default("owned"),
+    /** Cash rent, or for owned land the yearly taxes plus interest, $ per acre. */
+    landCostPerAcre: numeric("land_cost_per_acre", { precision: 10, scale: 2 }),
+    boundary: multiPolygon("boundary"),
+  },
+  (t) => [unique().on(t.farmId, t.apn), index("parcels_boundary_gix").using("gist", t.boundary)],
+);
+
+/** A field the farmer manages as one unit; it may cover parts of several parcels. */
+export const fields = pgTable(
+  "fields",
+  {
+  id: uuid("id").primaryKey().defaultRandom(),
+  farmId: uuid("farm_id")
+    .notNull()
+    .references(() => farms.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  boundary: multiPolygon("boundary").notNull(),
+  /** Computed from the boundary on save; the farmer can override it. */
+  tillableAcres: numeric("tillable_acres", { precision: 10, scale: 2 }).notNull(),
+  irrigated: boolean("irrigated").notNull().default(false),
+  landCostPerAcre: numeric("land_cost_per_acre", { precision: 10, scale: 2 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("fields_boundary_gix").using("gist", t.boundary)],
+);
+
+/** One field in one crop year. Every cost and every bushel hangs off a season. */
+export const seasons = pgTable(
+  "seasons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fieldId: uuid("field_id")
+      .notNull()
+      .references(() => fields.id, { onDelete: "cascade" }),
+    year: integer("year").notNull(),
+    crop: text("crop").notNull(),
+    variety: text("variety"),
+    plantingDate: date("planting_date"),
+    harvestDate: date("harvest_date"),
+    yieldBuPerAcre: numeric("yield_bu_per_acre", { precision: 8, scale: 2 }),
+    salePricePerBu: numeric("sale_price_per_bu", { precision: 8, scale: 4 }),
+  },
+  (t) => [unique().on(t.fieldId, t.year)],
+);
+
+/** Catalog of products with saved prices; farm_id null = shared default list. */
+export const products = pgTable("products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  farmId: uuid("farm_id").references(() => farms.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  category: inputCategory("category").notNull(),
+  unit: text("unit").notNull(),
+  defaultUnitCost: numeric("default_unit_cost", { precision: 10, scale: 4 }),
+});
+
+/** Fertilizer, seed, chemical or custom work applied to a season. */
+export const inputApplications = pgTable("input_applications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  seasonId: uuid("season_id")
+    .notNull()
+    .references(() => seasons.id, { onDelete: "cascade" }),
+  appliedOn: date("applied_on"),
+  category: inputCategory("category").notNull(),
+  productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+  productName: text("product_name").notNull(),
+  /** Units per acre, e.g. 180 (lb N) or 0.42 (bags). */
+  rate: numeric("rate", { precision: 12, scale: 4 }).notNull(),
+  unit: text("unit").notNull(),
+  unitCost: numeric("unit_cost", { precision: 10, scale: 4 }).notNull(),
+  acresApplied: numeric("acres_applied", { precision: 10, scale: 2 }).notNull(),
+});
+
+/** Hours spent on a field operation, plus any custom-hire charge. */
+export const laborEntries = pgTable("labor_entries", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  seasonId: uuid("season_id")
+    .notNull()
+    .references(() => seasons.id, { onDelete: "cascade" }),
+  performedOn: date("performed_on"),
+  operation: text("operation").notNull(),
+  hours: numeric("hours", { precision: 8, scale: 2 }).notNull().default("0"),
+  hourlyRate: numeric("hourly_rate", { precision: 8, scale: 2 }).notNull().default("0"),
+  customCost: numeric("custom_cost", { precision: 10, scale: 2 }).notNull().default("0"),
+});

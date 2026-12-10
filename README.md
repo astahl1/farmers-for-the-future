@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Farmers for the Future
 
-## Getting Started
+Field-by-field profit and planting planner for row-crop farms. Farmers map their
+fields, log crops and inputs, and see what each acre earns; later phases add
+parcel lookup and soil-temperature planting alerts.
 
-First, run the development server:
+The product plan and clickable prototype live outside this repo; see the project
+thread.
+
+## What works today
+
+- **Field map** (`/map`): draw field boundaries on satellite imagery, name and
+  save them, see acres, zoom to and delete fields. Acres are computed on the
+  server with PostGIS (geodesic area) and self-intersecting drawings are repaired.
+- **Data model** for farms, parcels, fields, seasons (field-years), input
+  applications, labor and a product catalog (`src/db/schema.ts`).
+- **Profit calculator** (`src/lib/profit.ts`): cost per acre by category,
+  revenue, profit, break-even price and yield, with tests.
+
+Not yet: sign-in (everything belongs to one default farm for now), parcel
+lookup, crop and input entry screens, weather and planting alerts.
+
+## Run it locally
+
+Needs Node 22+ and Docker (or any Postgres 16 with PostGIS 3).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
+docker compose up -d        # Postgres + PostGIS on localhost:5432
+npm run db:migrate
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm test` | Run unit tests (Vitest) |
+| `npm run typecheck` / `npm run lint` | Type-check / lint |
+| `npm run db:generate` | Create a migration after changing `src/db/schema.ts` |
+| `npm run db:migrate` | Apply migrations |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The satellite imagery is Esri World Imagery, fine for development. Production
+  needs a licensed imagery provider (Mapbox or MapTiler) before launch.
+- MapLibre's web worker is copied into `public/vendor/` on `npm install`
+  (`scripts/copy-maplibre-worker.mjs`); Next.js can't serve it from
+  `node_modules` directly.
