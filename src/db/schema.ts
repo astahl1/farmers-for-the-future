@@ -60,6 +60,15 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
+/** The dashboard widgets a person chose, in order. No row means the defaults; ids are in src/lib/dashboard.ts. */
+export const dashboardLayouts = pgTable("dashboard_layouts", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  widgets: text("widgets").array().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const farms = pgTable("farms", {
   id: uuid("id").primaryKey().defaultRandom(),
   /** The account that owns the farm. One farm per account for now. */
