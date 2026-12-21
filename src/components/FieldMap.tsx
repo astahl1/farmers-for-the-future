@@ -6,6 +6,16 @@ import type { TerraDraw } from "terra-draw";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { acresOf, type PolygonGeometry } from "@/lib/geo";
+import {
+  BASE_MAPS,
+  OVERLAY_OPACITY,
+  OVERLAYS,
+  RASTER_SOURCES,
+  WET_COLORS,
+  type BaseMap,
+  type Overlay,
+} from "@/lib/mapLayers";
+import { WETNESS_LABEL, type SoilSummary } from "@/lib/soils/classify";
 import ParcelSearch, { type FoundParcel } from "./ParcelSearch";
 
 interface Field {
@@ -60,6 +70,35 @@ const labelPoints = (fields: Field[]) => ({
   }),
 });
 
+type SoilState = { status: "loading" } | { status: "error"; message: string } | ({ status: "ready"; source: string } & SoilSummary);
+
+/** Wet and damp soil pieces from every loaded field, for the map. */
+const wetFeatures = (soils: SoilState[]) => ({
+  type: "FeatureCollection" as const,
+  features: soils.flatMap((s) =>
+    s.status === "ready"
+      ? s.units
+          .filter((u) => u.wetness > 0)
+          .map((u) => ({ type: "Feature" as const, properties: { wetness: u.wetness }, geometry: u.geometry }))
+      : [],
+  ),
+});
+
+async function loadSoils(geometry: PolygonGeometry): Promise<SoilState> {
+  try {
+    const res = await fetch("/api/soils", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ geometry }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { status: "error", message: body.error ?? "Soil data couldn't be loaded." };
+    return { status: "ready", ...body };
+  } catch {
+    return { status: "error", message: "Soil data couldn't be loaded." };
+  }
+}
+
 function boundsOf(...geometries: PolygonGeometry[]): [[number, number], [number, number]] {
   const polys = geometries.flatMap((g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates));
   let [minX, minY, maxX, maxY] = [180, 90, -180, -90];
@@ -91,6 +130,12 @@ export default function FieldMap() {
   const [parcels, setParcels] = useState<SavedParcel[]>([]);
   const [preview, setPreview] = useState<FoundParcel[]>([]);
   const fitted = useRef(false);
+  const [base, setBase] = useState<BaseMap>("aerial");
+  const [overlays, setOverlays] = useState<Set<Overlay>>(() => new Set<Overlay>(["wetSoils"]));
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [liveAcres, setLiveAcres] = useState<number | null>(null);
+  const [fieldSoils, setFieldSoils] = useState<Record<string, SoilState>>({});
+  const [pendingSoils, setPendingSoils] = useState<SoilState | null>(null);
 
   // Set up the map and the drawing tool once.
   useEffect(() => {
@@ -107,16 +152,15 @@ export default function FieldMap() {
         style: {
           version: 8,
           glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
-          sources: {
-            imagery: {
-              type: "raster",
-              tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-              tileSize: 256,
-              maxzoom: 19,
-              attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
-            },
-          },
-          layers: [{ id: "imagery", type: "raster", source: "imagery" }],
+          sources: RASTER_SOURCES,
+          // Base maps first, then the overlays; visibility follows the layer picker.
+          layers: Object.keys(RASTER_SOURCES).map((id) => ({
+            id,
+            type: "raster" as const,
+            source: id,
+            layout: { visibility: id === "usgs-imagery" || id === "nys-ortho" ? ("visible" as const) : ("none" as const) },
+            paint: OVERLAY_OPACITY[id] ? { "raster-opacity": OVERLAY_OPACITY[id] } : {},
+          })),
         },
       });
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -129,6 +173,20 @@ export default function FieldMap() {
           type: "fill",
           source: "fields",
           paint: { "fill-color": "#3f8f4f", "fill-opacity": 0.35 },
+        });
+        map.addSource("wet-soils", { type: "geojson", data: wetFeatures([]) });
+        const wetColor = ["match", ["get", "wetness"], 1, WET_COLORS[1], 2, WET_COLORS[2], WET_COLORS[3]] as unknown as string;
+        map.addLayer({
+          id: "wet-soils-fill",
+          type: "fill",
+          source: "wet-soils",
+          paint: { "fill-color": wetColor, "fill-opacity": 0.55 },
+        });
+        map.addLayer({
+          id: "wet-soils-line",
+          type: "line",
+          source: "wet-soils",
+          paint: { "line-color": wetColor, "line-width": 1 },
         });
         map.addLayer({
           id: "fields-line",
@@ -174,13 +232,26 @@ export default function FieldMap() {
           ],
         });
         draw.start();
+        // Show the acreage as the outline grows.
+        draw.on("change", (ids) => {
+          if (draw.getMode() !== "polygon") return;
+          for (const id of ids) {
+            const f = draw.getSnapshotFeature(id);
+            if (f?.geometry.type !== "Polygon") continue;
+            const ring = (f.geometry as { coordinates: number[][][] }).coordinates[0];
+            setLiveAcres(ring.length >= 4 ? acresOf(f.geometry as PolygonGeometry) : 0);
+          }
+        });
         draw.on("finish", (id) => {
           const feature = draw.getSnapshotFeature(id);
           if (!feature || feature.geometry.type !== "Polygon") return;
           const geometry = feature.geometry as PolygonGeometry;
           draw.setMode("static");
           setDrawing(false);
+          setLiveAcres(null);
           setPending({ drawId: id, geometry, acres: acresOf(geometry) });
+          setPendingSoils({ status: "loading" });
+          loadSoils(geometry).then(setPendingSoils);
         });
         drawRef.current = draw;
         setReady(true);
@@ -227,6 +298,54 @@ export default function FieldMap() {
     (mapRef.current?.getSource("preview") as GeoJSONSource | undefined)?.setData(outlines(preview));
   }, [preview, ready]);
 
+  // Base map and overlays follow the layer picker.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const visible = new Set([
+      ...BASE_MAPS.find((b) => b.id === base)!.layers,
+      ...OVERLAYS.filter((o) => overlays.has(o.id)).flatMap((o) => o.layers),
+    ]);
+    for (const id of [...BASE_MAPS.flatMap((b) => b.layers), ...OVERLAYS.flatMap((o) => o.layers)]) {
+      map.setLayoutProperty(id, "visibility", visible.has(id) ? "visible" : "none");
+    }
+  }, [base, overlays, ready]);
+
+  // With wet soils on, look up each saved field once (one at a time, to go easy on the USDA service).
+  useEffect(() => {
+    if (!overlays.has("wetSoils")) return;
+    const todo = fields.filter((f) => !fieldSoils[f.id]);
+    if (todo.length === 0) return;
+    let stop = false;
+    (async () => {
+      for (const f of todo) {
+        if (stop) return;
+        setFieldSoils((m) => ({ ...m, [f.id]: { status: "loading" } }));
+        const result = await loadSoils(f.geometry);
+        setFieldSoils((m) => ({ ...m, [f.id]: result }));
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+    // fieldSoils is read only to skip fields already started.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fields, overlays]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const states = [...fields.map((f) => fieldSoils[f.id]).filter(Boolean), ...(pendingSoils ? [pendingSoils] : [])];
+    (mapRef.current?.getSource("wet-soils") as GeoJSONSource | undefined)?.setData(wetFeatures(states));
+  }, [fields, fieldSoils, pendingSoils, ready]);
+
+  const toggleOverlay = (id: Overlay) =>
+    setOverlays((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
   const showPreview = useCallback((found: FoundParcel[], focus?: FoundParcel) => {
     setPreview(found);
     const target = (focus ? [focus] : found).map((p) => p.geometry).filter((g): g is PolygonGeometry => g != null);
@@ -249,6 +368,8 @@ export default function FieldMap() {
     if (pending) drawRef.current?.removeFeatures([pending.drawId]);
     drawRef.current?.setMode("static");
     setPending(null);
+    setPendingSoils(null);
+    setLiveAcres(null);
     setDrawing(false);
     setName("");
   }, [pending]);
@@ -267,6 +388,7 @@ export default function FieldMap() {
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Could not save the field.");
       setFields((fs) => [...fs, body.field].sort((a, b) => a.name.localeCompare(b.name)));
+      if (pendingSoils?.status === "ready") setFieldSoils((m) => ({ ...m, [body.field.id]: pendingSoils }));
       discardPending();
     } catch (err) {
       setError((err as Error).message);
@@ -294,10 +416,21 @@ export default function FieldMap() {
           <div ref={container} className="h-full w-full" aria-label="Farm map" />
         </div>
         {drawing && (
-          <div className="absolute left-3 top-3 rounded-lg bg-white/95 px-4 py-3 text-sm shadow">
+          <div className="absolute left-3 right-14 top-14 rounded-lg bg-white/95 px-4 py-3 text-sm shadow sm:right-auto">
             Click each corner of the field. Click the first point again to finish.
+            {liveAcres != null && liveAcres > 0 && (
+              <span className="mt-1 block text-base font-semibold text-green-900">About {liveAcres.toFixed(1)} acres so far</span>
+            )}
           </div>
         )}
+        <LayerPicker
+          open={layersOpen}
+          onToggle={() => setLayersOpen((o) => !o)}
+          base={base}
+          onBase={setBase}
+          overlays={overlays}
+          onOverlay={toggleOverlay}
+        />
       </div>
 
       <aside className="w-full lg:w-96 shrink-0 border-t lg:border-t-0 lg:border-l border-stone-200 bg-white p-5 flex flex-col gap-4 overflow-y-auto">
@@ -348,8 +481,9 @@ export default function FieldMap() {
         {tab === "draw" && pending && (
           <form onSubmit={save} className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4">
             <p className="text-sm">
-              New field: <strong>{pending.acres.toFixed(1)} acres</strong>
+              New field: <strong>about {pending.acres.toFixed(1)} acres</strong>
             </p>
+            {pendingSoils && <SoilNote soils={pendingSoils} detailed />}
             <label className="flex flex-col gap-1 text-sm font-semibold">
               Field name
               <input
@@ -388,6 +522,7 @@ export default function FieldMap() {
               <button type="button" onClick={() => zoomTo(f)} className="min-h-12 flex-1 px-3 text-left">
                 <span className="block font-semibold">{f.name}</span>
                 <span className="block text-sm text-stone-600">{f.acres.toFixed(1)} acres</span>
+                {fieldSoils[f.id] && <SoilNote soils={fieldSoils[f.id]} />}
               </button>
               <Link
                 href={`/fields/${f.id}`}
@@ -411,5 +546,99 @@ export default function FieldMap() {
         </ul>
       </aside>
     </div>
+  );
+}
+
+function LayerPicker(props: {
+  open: boolean;
+  onToggle: () => void;
+  base: BaseMap;
+  onBase: (b: BaseMap) => void;
+  overlays: Set<Overlay>;
+  onOverlay: (o: Overlay) => void;
+}) {
+  return (
+    <div className="pointer-events-none absolute bottom-8 left-3 top-3 z-10 flex max-w-[calc(100%-4.5rem)] flex-col items-start">
+      <button
+        type="button"
+        onClick={props.onToggle}
+        aria-expanded={props.open}
+        className="pointer-events-auto min-h-10 rounded-lg bg-white/95 px-3 text-sm font-semibold text-stone-800 shadow"
+      >
+        Map layers
+      </button>
+      {props.open && (
+        <div className="pointer-events-auto mt-2 min-h-0 w-72 max-w-full space-y-3 overflow-y-auto rounded-lg bg-white/95 p-3 text-sm shadow">
+          <fieldset>
+            <legend className="mb-1 font-semibold text-stone-800">Base map</legend>
+            {BASE_MAPS.map((b) => (
+              <label key={b.id} className="flex min-h-9 items-center gap-2">
+                <input type="radio" name="base" checked={props.base === b.id} onChange={() => props.onBase(b.id)} />
+                {b.label}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1 font-semibold text-stone-800">Show</legend>
+            {OVERLAYS.map((o) => (
+              <label key={o.id} className="flex min-h-9 items-start gap-2 py-1">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={props.overlays.has(o.id)}
+                  onChange={() => props.onOverlay(o.id)}
+                />
+                <span>
+                  {o.label}
+                  <span className="block text-xs text-stone-500">{o.hint}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {props.overlays.has("wetSoils") && (
+            <ul className="space-y-1 border-t border-stone-200 pt-2 text-xs text-stone-700" aria-label="Wet soil legend">
+              {([3, 2, 1] as const).map((w) => (
+                <li key={w} className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-5 rounded-sm" style={{ background: WET_COLORS[w], opacity: 0.8 }} />
+                  {WETNESS_LABEL[w]}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One line (or a short list, when detailed) on where a field is likely wet. */
+function SoilNote({ soils, detailed = false }: { soils: SoilState; detailed?: boolean }) {
+  if (soils.status === "loading") return <span className="block text-xs text-stone-500">Checking soils for wet spots…</span>;
+  if (soils.status === "error") return <span className="block text-xs text-amber-800">{soils.message}</span>;
+  if (soils.units.length === 0) return <span className="block text-xs text-stone-500">No soil survey data here.</span>;
+  const pct = (a: number) => (soils.fieldAcres > 0 ? Math.round((a / soils.fieldAcres) * 100) : 0);
+  const summary =
+    soils.wetAcres + soils.dampAcres === 0
+      ? "No wet soils mapped"
+      : [
+          soils.wetAcres > 0 && `${soils.wetAcres} ac often wet (${pct(soils.wetAcres)}%)`,
+          soils.dampAcres > 0 && `${soils.dampAcres} ac wet in spring`,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+  return (
+    <span className="block text-xs text-sky-900">
+      <span className="font-semibold">{summary}</span>
+      {detailed && (
+        <span className="mt-1 block space-y-0.5 text-stone-700">
+          {soils.units.slice(0, 4).map((u) => (
+            <span key={u.mukey} className="block">
+              {u.pct}% {u.name.split(",")[0]}: {u.drainage?.toLowerCase() ?? WETNESS_LABEL[u.wetness].toLowerCase()}
+            </span>
+          ))}
+          <span className="block text-stone-500">From the {soils.source}. Check low spots on the ground.</span>
+        </span>
+      )}
+    </span>
   );
 }
