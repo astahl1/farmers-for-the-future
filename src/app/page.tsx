@@ -9,12 +9,15 @@ export default function Home() {
         what each acre earns.
       </p>
       <Link
-        href="/map"
+        href="/dashboard"
         className="inline-flex min-h-11 w-fit items-center rounded-lg bg-green-800 px-5 font-semibold text-white"
       >
-        Open the field map
+        Open your dashboard
       </Link>
       <div className="flex flex-wrap items-center gap-4">
+        <Link href="/map" className="font-semibold text-green-900 underline">
+          Map your fields
+        </Link>
         <Link href="/farm" className="font-semibold text-green-900 underline">
           See farm profit
         </Link>

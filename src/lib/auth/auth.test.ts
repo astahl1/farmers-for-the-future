@@ -43,9 +43,9 @@ describe("sign-in inputs", () => {
 
   it("only redirects to same-site paths", () => {
     expect(safeNext("/fields/abc")).toBe("/fields/abc");
-    expect(safeNext("//evil.example")).toBe("/farm");
-    expect(safeNext("/\\evil.example")).toBe("/farm");
-    expect(safeNext("https://evil.example")).toBe("/farm");
-    expect(safeNext(undefined)).toBe("/farm");
+    expect(safeNext("//evil.example")).toBe("/dashboard");
+    expect(safeNext("/\\evil.example")).toBe("/dashboard");
+    expect(safeNext("https://evil.example")).toBe("/dashboard");
+    expect(safeNext(undefined)).toBe("/dashboard");
   });
 });
