@@ -5,6 +5,12 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
+// Preview builds share the live database, so only production deploys may change it.
+if (process.env.VERCEL_ENV === "preview") {
+  console.log("migrate: preview build, skipping migrations.");
+  process.exit(0);
+}
+
 const name = process.env.MIGRATION_DATABASE_URL?.trim() ? "MIGRATION_DATABASE_URL" : "DATABASE_URL";
 const raw = process.env[name]?.trim();
 if (!raw) {
