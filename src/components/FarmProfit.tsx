@@ -65,10 +65,11 @@ export default function FarmProfit() {
           Fields
         </h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[820px] text-sm">
             <thead>
               <tr className="border-b border-stone-200 text-left text-xs text-stone-600">
                 <th scope="col" className="py-2 pr-3 font-semibold">Field</th>
+                <th scope="col" className="py-2 pr-3 font-semibold">Map</th>
                 <th scope="col" className="py-2 pr-3 font-semibold">Crop</th>
                 <th scope="col" className="py-2 pr-3 text-right font-semibold">Acres</th>
                 <th scope="col" className="py-2 pr-3 text-right font-semibold">Yield</th>
@@ -86,6 +87,15 @@ export default function FarmProfit() {
                       {f.fieldName}
                     </Link>
                   </th>
+                  <td className="whitespace-nowrap py-2 pr-3">
+                    <Link
+                      href={`/map?field=${f.fieldId}`}
+                      aria-label={`Show on map: ${f.fieldName}`}
+                      className="text-green-900 underline"
+                    >
+                      Show on map
+                    </Link>
+                  </td>
                   <td className="py-2 pr-3">{f.crop ?? <span className="text-stone-500">Not planted</span>}</td>
                   <td className="py-2 pr-3 text-right">{f.acres.toFixed(1)}</td>
                   <td className="py-2 pr-3 text-right">{f.yieldPerAcre != null ? `${f.yieldPerAcre} ${f.yieldUnit}` : "—"}</td>

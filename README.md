@@ -50,6 +50,7 @@ thread.
 
 - **Farm profit** (`/farm`): every field for a crop year ranked by profit per
   acre, farm totals, results by crop, and costs per planted acre by category.
+  "Show on map" opens the field map zoomed to that field (`/map?field=<id>`).
 
 - **Sign-in** (`/signup`, `/login`): email and password accounts. Each
   account gets its own farm, and every page and API call only sees that
