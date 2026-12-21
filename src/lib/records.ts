@@ -74,6 +74,8 @@ export const laborCreate = z.object({
 export const fieldUpdate = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   landCostPerAcre: optionalMoney,
+  /** Null goes back to working the status out from the recorded dates. */
+  status: z.enum(["planted", "growing", "harvest", "resting"]).nullable().optional(),
 });
 
 /** Shapes the API returns. Numbers are plain numbers, dates ISO strings. */

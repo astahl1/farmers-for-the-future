@@ -39,6 +39,7 @@ export async function updateField(farmId: string, fieldId: string, patch: z.infe
   const set: Partial<typeof fields.$inferInsert> = {};
   if (patch.name !== undefined) set.name = patch.name;
   if (patch.landCostPerAcre !== undefined) set.landCostPerAcre = str(patch.landCostPerAcre);
+  if (patch.status !== undefined) set.status = patch.status;
   if (Object.keys(set).length === 0) return getField(farmId, fieldId);
   const rows = await db
     .update(fields)

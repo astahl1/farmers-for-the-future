@@ -18,6 +18,7 @@ export interface WidgetInfo {
 export const WIDGETS = [
   { id: "farm-totals", title: "Season totals", description: "Acres planted, revenue, costs and net profit.", wide: true },
   { id: "weather", title: "Weather forecast", description: "Today and the next two weeks: temperature, rain, wind and soil temperature.", wide: true },
+  { id: "field-plans", title: "Fields and plans", description: "Every field's status, planned crop, seed, sprays and dates, with estimated costs.", wide: true },
   { id: "planting", title: "When to plant", description: "Which fields are ready to plant, and which should wait." },
   { id: "tasks-to-assign", title: "Tasks to assign", description: "Jobs without a worker, most pressing first." },
   { id: "records-to-finish", title: "Records to finish", description: "Fields missing a season, a yield or a price." },
@@ -31,7 +32,7 @@ export type WidgetId = (typeof WIDGETS)[number]["id"];
 const IDS = WIDGETS.map((w) => w.id) as [WidgetId, ...WidgetId[]];
 
 /** What a new account sees until it saves its own choice. */
-export const DEFAULT_WIDGETS: WidgetId[] = ["farm-totals", "weather", "tasks-to-assign", "planting", "records-to-finish"];
+export const DEFAULT_WIDGETS: WidgetId[] = ["farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "records-to-finish"];
 
 export const widgetInfo = (id: WidgetId): WidgetInfo => WIDGETS.find((w) => w.id === id)!;
 
