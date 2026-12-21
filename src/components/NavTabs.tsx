@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 export const NAV = [
   { href: "/map", label: "Field map", match: ["/map"] },
+  { href: "/plans", label: "Field plans", match: ["/plans"] },
   { href: "/farm", label: "Farm profit", match: ["/farm", "/fields"] },
   { href: "/planting", label: "Planting", match: ["/planting"] },
 ];
