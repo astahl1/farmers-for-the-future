@@ -70,7 +70,7 @@ const labelPoints = (fields: Field[]) => ({
   }),
 });
 
-type SoilState = { status: "loading" } | { status: "error"; message: string } | ({ status: "ready"; source: string } & SoilSummary);
+type SoilState = { status: "loading" } | { status: "error"; message: string; detail?: string } | ({ status: "ready"; source: string } & SoilSummary);
 
 /** Wet and damp soil pieces from every loaded field, for the map. */
 const wetFeatures = (soils: SoilState[]) => ({
@@ -92,7 +92,7 @@ async function loadSoils(geometry: PolygonGeometry): Promise<SoilState> {
       body: JSON.stringify({ geometry }),
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return { status: "error", message: body.error ?? "Soil data couldn't be loaded." };
+    if (!res.ok) return { status: "error", message: body.error ?? "Soil data couldn't be loaded.", detail: body.detail };
     return { status: "ready", ...body };
   } catch {
     return { status: "error", message: "Soil data couldn't be loaded." };
@@ -614,7 +614,13 @@ function LayerPicker(props: {
 /** One line (or a short list, when detailed) on where a field is likely wet. */
 function SoilNote({ soils, detailed = false }: { soils: SoilState; detailed?: boolean }) {
   if (soils.status === "loading") return <span className="block text-xs text-stone-500">Checking soils for wet spots…</span>;
-  if (soils.status === "error") return <span className="block text-xs text-amber-800">{soils.message}</span>;
+  if (soils.status === "error")
+    return (
+      <span className="block text-xs text-amber-800">
+        {soils.message}
+        {soils.detail && <span className="mt-1 block break-words text-stone-500">Details: {soils.detail}</span>}
+      </span>
+    );
   if (soils.units.length === 0) return <span className="block text-xs text-stone-500">No soil survey data here.</span>;
   const pct = (a: number) => (soils.fieldAcres > 0 ? Math.round((a / soils.fieldAcres) * 100) : 0);
   const summary =

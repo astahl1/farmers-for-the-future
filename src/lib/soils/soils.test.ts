@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { acresOf, type PolygonGeometry } from "@/lib/geo";
 import { summarizeSoils, wetnessOf } from "./classify";
-import { piecesFromSda, soilQuery } from "./sda";
+import { piecesFromSda, soilQuery, soilQueryPlain } from "./sda";
 import { polygonsFromWkt, toWkt } from "./wkt";
 
 const square: PolygonGeometry = {
@@ -30,9 +30,11 @@ describe("wkt", () => {
 describe("soil query", () => {
   it("embeds the field as WKT and asks for the wetness ratings", () => {
     const q = soilQuery(square);
+    expect(q).toContain("~DeclareGeometry(@aoi)~");
     expect(q).toContain("geometry::STGeomFromText('POLYGON ((-77.2000000 42.8000000");
+    expect(q).toContain("~GetClippedMapunits(@aoi,polygon,geo,@clipped)~");
     expect(q).toContain("drclassdcd");
-    expect(q).toContain("STIntersection(@aoi)");
+    expect(soilQueryPlain(square)).toContain("STIntersection(@aoi)");
   });
 });
 

@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     const pieces = demo ? await demoSoilPieces(geometry) : await fetchSoilPieces(geometry);
     return Response.json({ source: demo ? "Demo soils (not real)" : "USDA NRCS SSURGO", ...summarizeSoils(acres, pieces) });
   } catch (e) {
-    if (e instanceof SoilLookupError) return Response.json({ error: e.message }, { status: 502 });
+    if (e instanceof SoilLookupError) return Response.json({ error: e.message, detail: e.detail }, { status: 502 });
     throw e;
   }
 }

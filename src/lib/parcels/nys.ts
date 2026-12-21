@@ -5,17 +5,21 @@ import { ParcelLookupError, type ParcelArea, type ParcelProvider, type ParcelRes
  * New York State's free statewide tax parcel layer (NYS GIS Program Office).
  * It holds only the counties that agreed to share their data; others must be
  * added from the county's own GIS (see counties.ts).
- * Fields: https://gis.ny.gov/system/files/documents/2025/04/current_parcel_polygon_metadata.pdf
+ * Moved to nysgeohub.ny.gov in 2026; the old gisservices.its.ny.gov address now answers 500.
  */
 export const NYS_PARCELS_URL =
+  "https://nysgeohub.ny.gov/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1";
+/** Where the layer lived until 2026; tried only if the new address fails. */
+export const NYS_PARCELS_OLD_URL =
   "https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Tax_Parcels_Public/FeatureServer/1";
 
-/** Counties in the public statewide layer, per the April 2025 metadata. */
+/** Counties in the public statewide layer, per its 2026 description (2025 data). */
 export const NYS_PUBLIC_COUNTIES = [
   "Albany", "Cayuga", "Chautauqua", "Cortland", "Erie", "Genesee", "Greene", "Hamilton", "Lewis",
   "Livingston", "Montgomery", "Oneida", "Onondaga", "Ontario", "Orange", "Oswego", "Otsego", "Putnam",
   "Rensselaer", "Rockland", "Schuyler", "St Lawrence", "Steuben", "Suffolk", "Sullivan", "Tioga",
   "Tompkins", "Ulster", "Warren", "Wayne", "Westchester",
+  "Bronx", "Kings", "New York", "Queens", "Richmond",
 ] as const;
 
 const OUT_FIELDS = [
@@ -48,17 +52,24 @@ export class NysParcelsProvider implements ParcelProvider {
     const muni = area.municipality ? cleanName(area.municipality) : "";
     if (muni) clauses.push(`UPPER(MUNI_NAME) LIKE '${muni}%'`);
 
-    const url = new URL(`${NYS_PARCELS_URL}/query`);
-    url.searchParams.set("where", clauses.join(" AND "));
-    url.searchParams.set("outFields", OUT_FIELDS);
-    url.searchParams.set("returnGeometry", "true");
-    url.searchParams.set("outSR", "4326");
-    url.searchParams.set("geometryPrecision", "7");
-    url.searchParams.set("resultRecordCount", "25");
-    url.searchParams.set("f", "geojson");
-
-    const res = await this.fetcher(url, { cache: "no-store" });
-    if (!res.ok) throw new ParcelLookupError(`The New York parcel map answered ${res.status}. Try again in a minute.`);
+    const params = new URLSearchParams({
+      where: clauses.join(" AND "),
+      outFields: OUT_FIELDS,
+      returnGeometry: "true",
+      outSR: "4326",
+      geometryPrecision: "7",
+      resultRecordCount: "25",
+      f: "geojson",
+    });
+    let res: Response | null = null;
+    for (const base of [NYS_PARCELS_URL, NYS_PARCELS_OLD_URL]) {
+      res = await this.fetcher(`${base}/query?${params}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) }).catch(
+        () => null,
+      );
+      if (res?.ok) break;
+    }
+    if (!res) throw new ParcelLookupError("The New York parcel map couldn't be reached. Try again in a minute.", 502);
+    if (!res.ok) throw new ParcelLookupError(`The New York parcel map answered ${res.status}. Try again in a minute.`, 502);
     const body = (await res.json()) as {
       error?: { message?: string };
       features?: { geometry?: unknown; properties?: Record<string, unknown> }[];

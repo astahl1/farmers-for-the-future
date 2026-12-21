@@ -94,13 +94,32 @@ describe("NysParcelsProvider", () => {
     properties: { COUNTY_NAME: "Steuben", MUNI_NAME: muni, SWIS: "462089", PRINT_KEY: printKey, PARCEL_ADDR: "County Route 15", PROP_CLASS: "120", ACRES: 81.5, CALC_ACRES: 80.9, PRIMARY_OWNER: "SAMPLE FARMS LLC", AG_DIST_NAME: "Steuben County Ag District 1" },
   });
 
+  it("falls back to the old state address when the new one fails", async () => {
+    const fetcher = vi.fn(async (url: URL | RequestInfo) =>
+      String(url).includes("nysgeohub")
+        ? new Response("down", { status: 500 })
+        : jsonResponse({ type: "FeatureCollection", features: [feature("59.00-1-26.300", "Hopewell")] }),
+    );
+    const r = await new NysParcelsProvider(fetcher as unknown as typeof fetch).findByApn("59.00-1-26.300", { state: "NY", county: "Ontario" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(r[0]).toMatchObject({ apn: "59.00-1-26.300", municipality: "Hopewell" });
+  });
+
+  it("explains when both state addresses fail", async () => {
+    const fetcher = vi.fn(async () => new Response("down", { status: 500 }));
+    await expect(
+      new NysParcelsProvider(fetcher as unknown as typeof fetch).findByApn("59.00-1-26.300", { state: "NY", county: "Ontario" }),
+    ).rejects.toThrow("answered 500");
+  });
+
   it("searches the statewide layer by county and tax map ID", async () => {
     const fetcher = vi.fn(async (_url: URL | RequestInfo) =>
       jsonResponse({ type: "FeatureCollection", features: [feature("123.00-1-5", "Bath"), feature("123.00-1-5", "Urbana")] }),
     );
     const r = await new NysParcelsProvider(fetcher as unknown as typeof fetch).findByApn(" 123.00-1-5 ", { state: "NY", county: "steuben county" });
     const url = new URL(String(fetcher.mock.calls[0][0]));
-    expect(url.hostname).toBe("gisservices.its.ny.gov");
+    expect(url.hostname).toBe("nysgeohub.ny.gov");
+    expect(url.pathname).toBe("/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1/query");
     expect(url.searchParams.get("where")).toBe("UPPER(COUNTY_NAME) = 'STEUBEN' AND PRINT_KEY = '123.00-1-5'");
     expect(url.searchParams.get("f")).toBe("geojson");
     expect(r).toHaveLength(2);
@@ -124,7 +143,8 @@ describe("NysParcelsProvider", () => {
 
   it("matches county names loosely", () => {
     expect(nysCounty("St. Lawrence County")).toBe("St Lawrence");
-    expect(nysCounty("Kings")).toBeNull();
+    expect(nysCounty("Kings")).toBe("Kings");
+    expect(nysCounty("Nassau")).toBeNull();
   });
 });
 
