@@ -52,3 +52,15 @@ export async function deleteField(farmId: string, id: string): Promise<boolean> 
     .returning({ id: fields.id });
   return rows.length > 0;
 }
+
+/** The middle of the farm's fields, or null when none are mapped yet. */
+export async function farmCenter(farmId: string): Promise<{ lat: number; lon: number } | null> {
+  const [row] = await db
+    .select({
+      lat: sql<number | null>`ST_Y(ST_Centroid(ST_Collect(${fields.boundary})))`,
+      lon: sql<number | null>`ST_X(ST_Centroid(ST_Collect(${fields.boundary})))`,
+    })
+    .from(fields)
+    .where(eq(fields.farmId, farmId));
+  return row?.lat == null || row.lon == null ? null : { lat: Number(row.lat), lon: Number(row.lon) };
+}

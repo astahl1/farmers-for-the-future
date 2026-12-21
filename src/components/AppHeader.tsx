@@ -8,7 +8,7 @@ export default function AppHeader({ next }: { next: string }) {
   return (
     <header className="bg-[#1c2b22] text-stone-50">
       <div className="flex items-center justify-between gap-4 px-5 pt-3 pb-2">
-        <Link href="/farm" className="font-semibold">
+        <Link href="/dashboard" className="font-semibold">
           Farmers for the Future
         </Link>
         <AccountMenu next={next} />

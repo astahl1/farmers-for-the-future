@@ -2,6 +2,8 @@ import type { DailyWeather } from "./rules";
 
 export interface FieldWeather {
   source: string;
+  /** True when the numbers are made up (WEATHER_DEMO_DATA=1). */
+  demo?: boolean;
   /** Index of today in `days`; earlier days are observed, later ones forecast. */
   today: number;
   days: DailyWeather[];
@@ -95,7 +97,7 @@ export function demoWeather(lat: number, lon: number): FieldWeather {
       rainChance: i === PAST_DAYS + 5 ? 80 : 10,
     });
   }
-  return { source: "Demo weather (not real)", today: PAST_DAYS, days };
+  return { source: "Demo weather (not real)", demo: true, today: PAST_DAYS, days };
 }
 
 const cache = new Map<string, { at: number; value: Promise<FieldWeather> }>();
