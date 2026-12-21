@@ -65,6 +65,25 @@ To try parcel lookup without network access to the state service, set
 Set `WEATHER_DEMO_DATA=1` to see the planting page with made-up early-May
 weather.
 
+
+## Deploy to Vercel + Supabase
+
+1. **Supabase**: create a project. Under Database → Extensions, turn on
+   `postgis`. Under **Connect**, copy the *Transaction pooler* string
+   (port 6543) and the *Session pooler* string (port 5432).
+2. **Vercel**: import this GitHub repo (framework: Next.js). Add environment
+   variables:
+   - `DATABASE_URL`: the Transaction pooler string (the app's queries)
+   - `MIGRATION_DATABASE_URL`: the Session pooler string (migrations)
+   - Optional: `WEATHER_DEMO_DATA=1`, `PARCEL_DEMO_DATA=1`, `OPEN_METEO_API_KEY`
+3. Deploy. The `vercel-build` script applies any new migrations in `drizzle/`
+   and then builds, so the database tables are created or updated on every
+   deploy.
+
+Notes: keep connection strings in Vercel's settings only. The failed-sign-in
+limit is kept in memory per server instance, so on Vercel it is a soft limit
+until it moves to the database.
+
 ## Scripts
 
 | Command | What it does |
