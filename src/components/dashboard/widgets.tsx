@@ -4,10 +4,13 @@ import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import type { FarmSummary } from "@/lib/farmSummary";
 import type { WidgetId } from "@/lib/dashboard";
+import { planCosts } from "@/lib/plans";
 import { recommend, ruleFor } from "@/lib/planting/rules";
 import { CostBars, CropTable, FarmTotals, profitClass, TotalsNote } from "../farm/summary";
+import PlanTable from "../plans/PlanTable";
+import { useFarmPlans } from "../plans/useFarmPlans";
 import { ORDER, plantable, STATUS, type PlantingData } from "../PlantingAlerts";
-import { signedUsd } from "../records/format";
+import { signedUsd, usd } from "../records/format";
 import { useGet } from "../useGet";
 import ForecastPanel from "../weather/ForecastPanel";
 
@@ -15,6 +18,7 @@ import ForecastPanel from "../weather/ForecastPanel";
 export const WIDGET_BODY: Record<WidgetId, ComponentType> = {
   "farm-totals": TotalsWidget,
   weather: ForecastPanel,
+  "field-plans": PlansWidget,
   planting: PlantingWidget,
   "records-to-finish": RecordsWidget,
   "field-profit": FieldProfitWidget,
@@ -156,6 +160,32 @@ function CostsWidget() {
         </>
       )}
     </WithSummary>
+  );
+}
+
+function PlansWidget() {
+  const { data, error, setStatus } = useFarmPlans(null);
+  if (error && !data) return <p className="text-sm text-red-800">{error}</p>;
+  if (!data) return <Note>Loading…</Note>;
+  if (data.fields.length === 0) return <AddFields why="to plan crops, seed and sprays." />;
+  const total = data.fields.reduce((a, f) => a + (f.plan ? planCosts(f.plan, f.acres).total : 0), 0);
+  return (
+    <>
+      <p className="mb-2 text-sm text-stone-600">
+        {data.year} plans{total > 0 && `, ${usd(total)} estimated so far`}
+      </p>
+      <PlanTable
+        rows={data.fields}
+        onStatus={setStatus}
+        action={(r) => (
+          <Link href={`/plans?field=${r.fieldId}`} className={`${link} inline-flex min-h-11 items-center whitespace-nowrap px-2`}>
+            {r.plan ? "Edit plan" : "Add plan"}
+            <span className="sr-only"> for {r.fieldName}</span>
+          </Link>
+        )}
+      />
+      <More href="/plans">See field plans</More>
+    </>
   );
 }
 

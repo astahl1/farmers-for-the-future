@@ -36,6 +36,8 @@ export const inputCategory = pgEnum("input_category", [
   "other",
 ]);
 
+export const fieldStatus = pgEnum("field_status", ["planted", "growing", "harvest", "resting"]);
+
 /** A person who signs in. Email is stored lowercased. */
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -124,6 +126,8 @@ export const fields = pgTable(
   tillableAcres: numeric("tillable_acres", { precision: 10, scale: 2 }).notNull(),
   irrigated: boolean("irrigated").notNull().default(false),
   landCostPerAcre: numeric("land_cost_per_acre", { precision: 10, scale: 2 }),
+  /** Set by the farmer; null means work it out from the recorded dates (src/lib/plans.ts). */
+  status: fieldStatus("status"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("fields_boundary_gix").using("gist", t.boundary)],
@@ -191,3 +195,55 @@ export const laborEntries = pgTable("labor_entries", {
   hourlyRate: numeric("hourly_rate", { precision: 8, scale: 2 }).notNull().default("0"),
   customCost: numeric("custom_cost", { precision: 10, scale: 2 }).notNull().default("0"),
 });
+
+/**
+ * What the farmer intends for one field in one crop year, with estimated costs.
+ * Kept apart from seasons, which hold what actually happened. A null crop means
+ * the field rests that year; a null cost means "not estimated yet", not $0.
+ */
+export const fieldPlans = pgTable(
+  "field_plans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fieldId: uuid("field_id")
+      .notNull()
+      .references(() => fields.id, { onDelete: "cascade" }),
+    year: integer("year").notNull(),
+    crop: text("crop"),
+    variety: text("variety"),
+    plantingDate: date("planting_date"),
+    plantingCostPerAcre: numeric("planting_cost_per_acre", { precision: 10, scale: 2 }),
+    /** Seed per acre in seedUnit. */
+    seedRate: numeric("seed_rate", { precision: 12, scale: 2 }),
+    seedUnit: text("seed_unit").notNull().default("seeds"),
+    /** How many seedUnits come in one bag. */
+    seedPerBag: numeric("seed_per_bag", { precision: 12, scale: 2 }),
+    seedBagCost: numeric("seed_bag_cost", { precision: 10, scale: 2 }),
+    harvestDate: date("harvest_date"),
+    harvestCostPerAcre: numeric("harvest_cost_per_acre", { precision: 10, scale: 2 }),
+    notes: text("notes"),
+  },
+  (t) => [unique("field_plans_field_year_unique").on(t.fieldId, t.year)],
+);
+
+/** One pass of a plan's spray program. */
+export const plannedSprays = pgTable(
+  "planned_sprays",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => fieldPlans.id, { onDelete: "cascade" }),
+    sprayOn: date("spray_on"),
+    category: inputCategory("category").notNull(),
+    productName: text("product_name").notNull(),
+    rate: numeric("rate", { precision: 12, scale: 4 }),
+    unit: text("unit"),
+    unitCost: numeric("unit_cost", { precision: 10, scale: 4 }),
+    /** Cost of making the pass (custom hire, or fuel and time), on top of product. */
+    applicationCostPerAcre: numeric("application_cost_per_acre", { precision: 10, scale: 2 }),
+    /** Null means the whole field. */
+    acres: numeric("acres", { precision: 10, scale: 2 }),
+  },
+  (t) => [index("planned_sprays_plan_idx").on(t.planId)],
+);
