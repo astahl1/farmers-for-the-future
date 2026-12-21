@@ -9,6 +9,7 @@ export const NAV = [
   { href: "/plans", label: "Field plans", match: ["/plans"] },
   { href: "/farm", label: "Farm profit", match: ["/farm", "/fields"] },
   { href: "/planting", label: "Planting", match: ["/planting"] },
+  { href: "/tasks", label: "Tasks", match: ["/tasks"] },
 ];
 
 /** The app's main sections, with the current one highlighted. */

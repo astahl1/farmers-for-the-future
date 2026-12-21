@@ -11,6 +11,7 @@ import PlanTable from "../plans/PlanTable";
 import { useFarmPlans } from "../plans/useFarmPlans";
 import { ORDER, plantable, STATUS, type PlantingData } from "../PlantingAlerts";
 import { signedUsd, usd } from "../records/format";
+import TasksToAssign from "../tasks/TasksToAssign";
 import { useGet } from "../useGet";
 import ForecastPanel from "../weather/ForecastPanel";
 
@@ -20,6 +21,7 @@ export const WIDGET_BODY: Record<WidgetId, ComponentType> = {
   weather: ForecastPanel,
   "field-plans": PlansWidget,
   planting: PlantingWidget,
+  "tasks-to-assign": TasksToAssign,
   "records-to-finish": RecordsWidget,
   "field-profit": FieldProfitWidget,
   "crop-profit": CropProfitWidget,

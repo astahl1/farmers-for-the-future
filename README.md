@@ -63,6 +63,12 @@ thread.
   date), Wait (too cold, too wet, cold snap or frost coming), or Off season.
   Rules live in `src/lib/planting/rules.ts`, with tests.
 
+- **Tasks** (`/tasks`): list jobs with a priority, due date, field and notes,
+  and assign each to a worker. Workers are names on a list, not accounts. Tasks
+  without a worker come first, by priority and then due date; the "Tasks to
+  assign" dashboard widget shows the same list. The forecast for the due date
+  shows on each task when it is within two weeks.
+
 Not yet: password reset by email, inviting a second person to a farm,
 planting alerts sent by email or text.
 
