@@ -9,6 +9,15 @@ thread.
 
 ## What works today
 
+- **Dashboard** (`/dashboard`): the page people land on after signing in.
+  Everyone picks their own widgets and their order ("Choose widgets"), saved
+  per account in `dashboard_layouts`. To add a widget, add an entry to
+  `src/lib/dashboard.ts` and its component to
+  `src/components/dashboard/widgets.tsx`.
+- **Farm forecast**: two weeks of daily temperature, rain, wind and soil
+  temperature from Open-Meteo for the middle of the farm's fields, on the
+  dashboard and the planting page. Other pages can read it from
+  `GET /api/forecast` or reuse `src/components/weather/ForecastPanel.tsx`.
 - **Field map** (`/map`): trace field boundaries on aerial photos (New York's
   6-12 inch orthoimagery up close, USDA NAIP elsewhere), with the acreage shown
   live while tracing; name and save them, zoom to and delete fields. Saved acres
@@ -54,6 +63,12 @@ thread.
   date), Wait (too cold, too wet, cold snap or frost coming), or Off season.
   Rules live in `src/lib/planting/rules.ts`, with tests.
 
+- **Tasks** (`/tasks`): list jobs with a priority, due date, field and notes,
+  and assign each to a worker. Workers are names on a list, not accounts. Tasks
+  without a worker come first, by priority and then due date; the "Tasks to
+  assign" dashboard widget shows the same list. The forecast for the due date
+  shows on each task when it is within two weeks.
+
 Not yet: password reset by email, inviting a second person to a farm,
 planting alerts sent by email or text.
 
@@ -85,10 +100,12 @@ weather.
    variables:
    - `DATABASE_URL`: the Transaction pooler string (the app's queries)
    - `MIGRATION_DATABASE_URL`: the Session pooler string (migrations)
-   - Optional: `WEATHER_DEMO_DATA=1`, `PARCEL_DEMO_DATA=1`, `OPEN_METEO_API_KEY`
+   - Optional: `OPEN_METEO_API_KEY`. Don't set the `*_DEMO_DATA` variables on the
+     live site: they replace real weather, parcels and soils with made-up ones.
 3. Deploy. The `vercel-build` script applies any new migrations in `drizzle/`
    and then builds, so the database tables are created or updated on every
-   deploy.
+   production deploy. Preview deploys skip migrations because they share the
+   live database; set `MIGRATE_PREVIEWS=1` if you give previews their own.
 
 Notes: keep connection strings in Vercel's settings only. The failed-sign-in
 limit is kept in memory per server instance, so on Vercel it is a soft limit

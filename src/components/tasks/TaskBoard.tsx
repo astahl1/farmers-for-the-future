@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { byPriority, dueLabel, localDate, needsAssigning, type TaskBoard as Board, type TaskRow, type WorkerRow } from "@/lib/tasks";
+import type { Forecast } from "@/lib/weather/forecast";
 import { card, primaryButton, send } from "../records/format";
+import { useGet } from "../useGet";
+import DueWeather from "./DueWeather";
 import PriorityBadge from "./PriorityBadge";
 import TaskForm, { type TaskValues } from "./TaskForm";
 import WorkerList from "./WorkerList";
@@ -12,6 +15,8 @@ export default function TaskBoard() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  // The forecast is a planning extra: if it can't load, the tasks still work without it.
+  const forecast = useGet<{ forecast: Forecast | null }>("/api/forecast").data?.forecast ?? null;
 
   useEffect(() => {
     send<Board>("/api/tasks", "GET").then(setBoard, (e: Error) => setLoadError(e.message));
@@ -72,6 +77,7 @@ export default function TaskBoard() {
           task={t}
           board={board}
           today={today}
+          forecast={forecast}
           onUpdate={(patch) => update(t.id, patch)}
           onDelete={() => attempt(remove(t))}
           onError={setError}
@@ -108,7 +114,7 @@ export default function TaskBoard() {
           {adding && (
             <section className={card}>
               <h2 className="mb-3 text-lg font-semibold">New task</h2>
-              <TaskForm workers={workers} fields={fields} onSubmit={create} onCancel={() => setAdding(false)} />
+              <TaskForm workers={workers} fields={fields} forecast={forecast} onSubmit={create} onCancel={() => setAdding(false)} />
             </section>
           )}
 
@@ -181,6 +187,7 @@ function TaskItem({
   task: t,
   board,
   today,
+  forecast,
   onUpdate,
   onDelete,
   onError,
@@ -188,6 +195,7 @@ function TaskItem({
   task: TaskRow;
   board: Board;
   today: string;
+  forecast: Forecast | null;
   onUpdate: (patch: Partial<TaskValues> & { done?: boolean }) => Promise<void>;
   onDelete: () => void;
   onError: (message: string) => void;
@@ -214,6 +222,7 @@ function TaskItem({
           task={t}
           workers={board.workers}
           fields={board.fields}
+          forecast={forecast}
           onSubmit={async (values) => {
             await onUpdate(values);
             setEditing(false);
@@ -239,6 +248,7 @@ function TaskItem({
             {t.fieldName}
           </p>
         )}
+        <DueWeather date={t.dueOn} forecast={forecast} />
         {t.notes && <p className="mt-1 whitespace-pre-line break-words text-sm text-stone-700">{t.notes}</p>}
       </div>
       <div className="flex w-full items-center gap-1 sm:w-auto">

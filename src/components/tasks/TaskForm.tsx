@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { PRIORITIES, type Priority, type TaskRow, type WorkerRow } from "@/lib/tasks";
+import type { Forecast } from "@/lib/weather/forecast";
 import { inputClass, labelClass, primaryButton } from "../records/format";
+import DueWeather from "./DueWeather";
 
 const JOBS = ["Tillage", "Planting", "Spraying", "Spread fertilizer", "Scout for weeds and pests", "Harvest", "Baling", "Equipment repair", "Fence repair"];
 
@@ -20,12 +22,14 @@ export default function TaskForm({
   task,
   workers,
   fields,
+  forecast,
   onSubmit,
   onCancel,
 }: {
   task?: TaskRow;
   workers: WorkerRow[];
   fields: { id: string; name: string }[];
+  forecast: Forecast | null;
   onSubmit: (values: TaskValues) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -86,6 +90,7 @@ export default function TaskForm({
       <label className={labelClass}>
         Due date
         <input type="date" value={form.dueOn} onChange={set("dueOn")} className={inputClass} />
+        <DueWeather date={form.dueOn} forecast={forecast} />
       </label>
       <label className={labelClass}>
         Field

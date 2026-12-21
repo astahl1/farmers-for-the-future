@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CROP_RULES, recommend, ruleFor, type PlantingStatus, type Recommendation } from "@/lib/planting/rules";
 import type { FieldWeather } from "@/lib/planting/weather";
 import { card, send } from "./records/format";
+import ForecastPanel from "./weather/ForecastPanel";
 
 interface FieldRow {
   id: string;
@@ -15,25 +16,31 @@ interface FieldRow {
   weatherError: string | null;
 }
 
-const STATUS: Record<PlantingStatus, { label: string; badge: string }> = {
+export interface PlantingData {
+  season: number;
+  fields: FieldRow[];
+}
+
+export const STATUS: Record<PlantingStatus, { label: string; badge: string }> = {
   plant: { label: "Plant now", badge: "bg-green-800 text-white" },
   soon: { label: "Getting close", badge: "bg-amber-400 text-amber-950" },
   wait: { label: "Wait", badge: "bg-red-100 text-red-900" },
   season: { label: "Off season", badge: "bg-stone-200 text-stone-700" },
 };
-const ORDER: PlantingStatus[] = ["plant", "soon", "wait", "season"];
+export const ORDER: PlantingStatus[] = ["plant", "soon", "wait", "season"];
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const weekday = (d: string) => WEEKDAY[new Date(`${d}T12:00:00Z`).getUTCDay()];
 const DEFAULT_CROP = "Corn";
-const plantable = (crop: string | null) => (crop && ruleFor(crop) ? crop : DEFAULT_CROP);
+/** The crop to give advice for: the planned one if there are rules for it. */
+export const plantable = (crop: string | null) => (crop && ruleFor(crop) ? crop : DEFAULT_CROP);
 
 export default function PlantingAlerts() {
-  const [data, setData] = useState<{ season: number; fields: FieldRow[] } | null>(null);
+  const [data, setData] = useState<PlantingData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [crops, setCrops] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    send<{ season: number; fields: FieldRow[] }>("/api/planting", "GET").then(setData, (e: Error) => setError(e.message));
+    send<PlantingData>("/api/planting", "GET").then(setData, (e: Error) => setError(e.message));
   }, []);
 
   const rows = useMemo(
@@ -88,6 +95,12 @@ export default function PlantingAlerts() {
               <FieldCard key={f.id} field={f} onCrop={(c) => setCrops((m) => ({ ...m, [f.id]: c }))} />
             ))}
           </div>
+          <section className={card} aria-labelledby="forecast-heading">
+            <h2 id="forecast-heading" className="mb-3 text-lg font-semibold">
+              Farm forecast
+            </h2>
+            <ForecastPanel />
+          </section>
         </>
       )}
 

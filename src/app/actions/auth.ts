@@ -50,7 +50,7 @@ export async function signUp(_prev: AuthFormState, form: FormData): Promise<Auth
     throw e;
   }
   await startSession(userId);
-  redirect("/map");
+  redirect("/dashboard");
 }
 
 export async function signIn(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
