@@ -182,3 +182,41 @@ export const laborEntries = pgTable("labor_entries", {
   hourlyRate: numeric("hourly_rate", { precision: 8, scale: 2 }).notNull().default("0"),
   customCost: numeric("custom_cost", { precision: 10, scale: 2 }).notNull().default("0"),
 });
+
+export const taskPriority = pgEnum("task_priority", ["urgent", "high", "normal", "low"]);
+
+/** Someone who does jobs on the farm. A name on a list, not a sign-in account. */
+export const workers = pgTable(
+  "workers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Set when the worker is taken off the list; the row stays so finished tasks keep the name. */
+    removedAt: timestamp("removed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("workers_farm_idx").on(t.farmId)],
+);
+
+/** A job to do. It needs assigning while it is open and has no worker. */
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    priority: taskPriority("priority").notNull().default("normal"),
+    dueOn: date("due_on"),
+    fieldId: uuid("field_id").references(() => fields.id, { onDelete: "set null" }),
+    workerId: uuid("worker_id").references(() => workers.id, { onDelete: "set null" }),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("tasks_farm_idx").on(t.farmId)],
+);

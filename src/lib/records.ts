@@ -29,7 +29,7 @@ export type InputCategoryValue = (typeof INPUT_CATEGORIES)[number]["value"];
 
 export const categoryLabel = (v: string) => INPUT_CATEGORIES.find((c) => c.value === v)?.label ?? v;
 
-const isoDate = z
+export const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-05-01.")
   .nullable()
