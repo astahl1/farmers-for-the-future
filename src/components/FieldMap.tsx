@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import type { TerraDraw } from "terra-draw";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { acresOf, type PolygonGeometry } from "@/lib/geo";
 import {
@@ -116,6 +117,8 @@ function boundsOf(...geometries: PolygonGeometry[]): [[number, number], [number,
 }
 
 export default function FieldMap() {
+  // "Show on map" links open /map?field=<id>.
+  const focusId = useSearchParams().get("field");
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const drawRef = useRef<TerraDraw | null>(null);
@@ -129,7 +132,8 @@ export default function FieldMap() {
   const [tab, setTab] = useState<"draw" | "parcel">("parcel");
   const [parcels, setParcels] = useState<SavedParcel[]>([]);
   const [preview, setPreview] = useState<FoundParcel[]>([]);
-  const fitted = useRef(false);
+  // What the map last zoomed to by itself: a field's id, or "farm" for every field.
+  const fittedTo = useRef<string | null>(null);
   const [base, setBase] = useState<BaseMap>("aerial");
   const [overlays, setOverlays] = useState<Set<Overlay>>(() => new Set<Overlay>(["wetSoils"]));
   const [layersOpen, setLayersOpen] = useState(false);
@@ -261,6 +265,14 @@ export default function FieldMap() {
       cancelled = true;
       drawRef.current?.stop();
       mapRef.current?.remove();
+      drawRef.current = null;
+      mapRef.current = null;
+      // Next.js keeps this page's state while it is hidden, so the next visit
+      // starts with a new, empty map that has to be filled and zoomed again.
+      fittedTo.current = null;
+      setReady(false);
+      setDrawing(false);
+      setLiveAcres(null);
     };
   }, []);
 
@@ -281,12 +293,15 @@ export default function FieldMap() {
     if (!ready) return;
     (mapRef.current?.getSource("fields") as GeoJSONSource | undefined)?.setData(toCollection(fields));
     (mapRef.current?.getSource("field-labels") as GeoJSONSource | undefined)?.setData(labelPoints(fields));
-    // The first time fields arrive, zoom the map to the farm.
-    if (!fitted.current && fields.length > 0) {
-      fitted.current = true;
-      mapRef.current?.fitBounds(boundsOf(...fields.map((f) => f.geometry)), { padding: 60, maxZoom: 16, duration: 0 });
+    // The first time fields arrive, zoom to the linked field, or to the whole farm.
+    const target = focusId ?? "farm";
+    if (fittedTo.current !== target && fields.length > 0) {
+      fittedTo.current = target;
+      const linked = fields.filter((f) => f.id === focusId);
+      const shown = linked.length > 0 ? linked : fields;
+      mapRef.current?.fitBounds(boundsOf(...shown.map((f) => f.geometry)), { padding: 60, maxZoom: 16, duration: 0 });
     }
-  }, [fields, ready]);
+  }, [fields, focusId, ready]);
 
   useEffect(() => {
     if (!ready) return;
