@@ -1,14 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
-import FieldsScene from "../FieldsScene";
+import HarvestPhoto from "../HarvestPhoto";
 import Logo from "../Logo";
 
 export default function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="grid flex-1 grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
       <div className="relative overflow-hidden bg-forest px-4 py-3 sm:px-6 lg:p-10">
-        <FieldsScene className="absolute inset-x-0 bottom-0 hidden h-1/2 w-full lg:block" />
+        <div className="absolute inset-0 hidden lg:block">
+          <HarvestPhoto sizes="(width < 64rem) 1px, 90vw" className="object-[78%_50%]" />
+          <div className="absolute inset-0 bg-linear-to-b from-forest via-forest/75 via-30% to-transparent to-60%" />
+        </div>
         <Link href="/" className="relative inline-block">
           <Logo />
         </Link>

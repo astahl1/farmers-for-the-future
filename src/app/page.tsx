@@ -1,5 +1,5 @@
 import Link from "next/link";
-import FieldsScene from "@/components/FieldsScene";
+import HarvestPhoto from "@/components/HarvestPhoto";
 import Logo from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 
@@ -15,30 +15,35 @@ const button = "inline-flex min-h-12 items-center rounded-lg px-6 font-semibold"
 export default function Home() {
   return (
     <>
-      <div className="bg-forest">
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <div className="relative overflow-hidden bg-forest">
+        {/* Phones show the photo below the text; wide screens put it behind, darkened on the text's side. */}
+        <div className="absolute inset-x-0 bottom-0 h-88 lg:h-full">
+          <HarvestPhoto sizes="(width < 64rem) 160vw, 100vw" className="object-[78%_100%] lg:object-[50%_60%]" />
+          <div className="absolute inset-0 bg-linear-to-b from-forest to-transparent to-45% lg:bg-linear-to-r lg:from-forest lg:via-forest/85 lg:via-45% lg:to-transparent lg:to-75%" />
+        </div>
+        <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Logo />
-          <Link href="/login" className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 font-semibold text-white hover:bg-white/10">
+          <Link
+            href="/login"
+            className="inline-flex min-h-11 items-center rounded-lg border border-white/50 bg-forest/70 px-4 font-semibold text-white hover:bg-forest"
+          >
             Sign in
           </Link>
         </header>
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 lg:pt-12">
-          <h1 className="max-w-4xl text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl lg:text-6xl">{BRAND.tagline}</h1>
-          <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2">
-            <div>
-              <p className="max-w-xl text-lg text-white">{BRAND.description}</p>
-              <Link href="/signup" className={`${button} mt-6 bg-wheat text-stone-900 hover:bg-amber-300`}>
-                Create your farm account
-              </Link>
-            </div>
-            <div className="max-w-xl space-y-4 text-sage">
+        <div className="relative mx-auto w-full max-w-6xl px-4 pt-8 pb-80 sm:px-6 lg:pt-12 lg:pb-20">
+          <div className="max-w-xl">
+            <h1 className="text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl">{BRAND.tagline}</h1>
+            <p className="mt-6 text-lg text-white">{BRAND.description}</p>
+            <Link href="/signup" className={`${button} mt-6 bg-wheat text-stone-900 hover:bg-amber-300`}>
+              Create your farm account
+            </Link>
+            <div className="mt-8 space-y-4 text-white/90">
               {BRAND.more.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           </div>
         </div>
-        <FieldsScene className="mt-6 h-72 w-full sm:aspect-[3/1] sm:h-auto" />
       </div>
 
       <main className="bg-stone-50">
@@ -63,6 +68,7 @@ export default function Home() {
               Sign in
             </Link>
           </div>
+          <p className="w-full text-sm text-sage">Harvest picture made with AI.</p>
         </div>
       </footer>
     </>
