@@ -8,7 +8,7 @@ export const NAV = [
   { href: "/dashboard", label: "Dashboard", short: "Home", match: ["/dashboard"], icon: "M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z" },
   { href: "/map", label: "Field map", short: "Map", match: ["/map"], icon: "M4 6.5 9.5 4l5 2.5L20 4v13.5L14.5 20l-5-2.5L4 20zM9.5 4v13.5M14.5 6.5V20" },
   { href: "/plans", label: "Field plans", short: "Plans", match: ["/plans"], icon: "M6 4h12v16H6zM9 9h6M9 12.5h6M9 16h3.5" },
-  { href: "/farm", label: "Farm profit", short: "Profit", match: ["/farm", "/fields"], icon: "M4 20h16M6.5 20v-6M12 20V10M17.5 20V5" },
+  { href: "/farm", label: "Farm finances", short: "Finances", match: ["/farm", "/fields"], icon: "M4 20h16M6.5 20v-6M12 20V10M17.5 20V5" },
   { href: "/planting", label: "Planting", short: "Planting", match: ["/planting"], icon: "M12 20v-9M12 14c-5 0-7-2.5-7-7 5 0 7 2.5 7 7ZM12 11c0-4.5 2.5-7 7-7 0 4.5-2.5 7-7 7ZM5 20h14" },
   { href: "/tasks", label: "Tasks", short: "Tasks", match: ["/tasks"], icon: "m4 6.5 1.5 1.5L8.5 5M4 16.5 5.5 18l3-3M12 7h8M12 17h8" },
   { href: "/grants", label: "Grants", short: "Grants", match: ["/grants"], icon: "M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM9 13l-1.5 7 4.5-2.5 4.5 2.5L15 13" },
@@ -39,7 +39,7 @@ export function NavList({ path }: { path: string | null }) {
             href={item.href}
             aria-label={item.label}
             aria-current={active ? "page" : undefined}
-            className={`flex h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-t-3 text-xs font-semibold lg:h-auto lg:border-t-0 lg:border-b-3 lg:px-3 lg:pt-[3px] lg:text-[0.9375rem] ${
+            className={`flex h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-t-3 text-xs font-semibold lg:h-auto lg:border-t-0 lg:border-b-3 lg:px-2 xl:px-3 lg:pt-[3px] lg:text-[0.9375rem] ${
               active
                 ? "border-green-800 text-green-900 lg:border-wheat lg:text-white"
                 : "border-transparent text-stone-600 lg:text-sage lg:hover:bg-white/10 lg:hover:text-white"

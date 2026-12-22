@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Field plans: what is meant to happen on each field in a crop year, and what
- * it should cost. These are estimates and never feed the Farm profit numbers.
+ * it should cost. These are estimates and never feed the Farm finances numbers.
  */
 
 export const FIELD_STATUSES = [
