@@ -38,7 +38,7 @@ async function Account({ next }: { next: string }) {
           className="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-1 text-sage hover:bg-white/10 hover:text-white"
         >
           {avatar}
-          <span className="hidden max-w-40 truncate sm:inline lg:hidden xl:inline">{account.farmName}</span>
+          <span className="hidden max-w-40 truncate sm:inline">{account.farmName}</span>
         </Link>
       )}
       <form action={signOut} className={`shrink-0 ${several ? "max-sm:hidden" : ""}`}>
