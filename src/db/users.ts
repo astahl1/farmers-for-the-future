@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import type { FarmType } from "@/lib/farmTypes";
 import { db } from "./index";
 import { farms, sessions, users } from "./schema";
 
@@ -10,6 +11,12 @@ export class EmailTakenError extends Error {
   constructor() {
     super("An account with that email already exists. Sign in instead.");
   }
+}
+
+/** Whether Postgres refused a write because the value is already taken. */
+export function isUniqueViolation(e: unknown): boolean {
+  const err = e as { code?: string; cause?: { code?: string } };
+  return (err.code ?? err.cause?.code) === "23505";
 }
 
 const tokenId = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -31,8 +38,7 @@ export async function createUserWithFarm(input: { email: string; name: string; p
       return user;
     });
   } catch (e) {
-    const code = (e as { code?: string; cause?: { code?: string } }).code ?? (e as { cause?: { code?: string } }).cause?.code;
-    if (code === "23505") throw new EmailTakenError();
+    if (isUniqueViolation(e)) throw new EmailTakenError();
     throw e;
   }
 }
@@ -53,17 +59,28 @@ export interface Account {
   email: string;
   farmId: string;
   farmName: string;
+  farmType: FarmType;
 }
 
-/** The account and farm behind a session token, or null if it is unknown or expired. */
+/**
+ * The account and the farm it is looking at, or null if the token is unknown or
+ * expired. Only farms the account owns are considered, whatever the session says.
+ */
 export async function accountForToken(token: string): Promise<Account | null> {
   const [row] = await db
-    .select({ userId: users.id, name: users.name, email: users.email, farmId: farms.id, farmName: farms.name })
+    .select({ userId: users.id, name: users.name, email: users.email, farmId: farms.id, farmName: farms.name, farmType: farms.type })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .innerJoin(farms, eq(farms.ownerId, users.id))
-    .where(and(eq(sessions.id, tokenId(token)), gt(sessions.expiresAt, new Date())));
+    .where(and(eq(sessions.id, tokenId(token)), gt(sessions.expiresAt, new Date())))
+    .orderBy(desc(sql`coalesce(${farms.id} = ${sessions.farmId}, false)`), farms.createdAt, farms.id)
+    .limit(1);
   return row ?? null;
+}
+
+/** Point a session at another farm. The caller checks that the account owns it. */
+export async function setSessionFarm(token: string, farmId: string) {
+  await db.update(sessions).set({ farmId }).where(eq(sessions.id, tokenId(token)));
 }
 
 export async function deleteSession(token: string) {

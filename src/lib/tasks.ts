@@ -37,7 +37,7 @@ export const taskUpdate = z.object({
   done: z.boolean().optional(),
 });
 
-const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
+export const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 
 /** A US number typed any way, as +1 and ten digits; null if it isn't one. */
 export function normalizePhone(typed: string): string | null {
@@ -48,7 +48,8 @@ export function normalizePhone(typed: string): string | null {
 /** +15855550123 as (585) 555-0123. */
 export const formatPhone = (phone: string) => phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
 
-const phone = z.preprocess(
+/** An optional US phone number, typed any way. */
+export const phone = z.preprocess(
   blankToNull,
   z
     .string()

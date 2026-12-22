@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import AccountMenu from "./auth/AccountMenu";
+import { requireAccount } from "@/lib/auth/session";
 import Logo from "./Logo";
 import NavTabs, { NavList } from "./NavTabs";
 
@@ -11,9 +12,9 @@ export default function AppHeader({ next }: { next: string }) {
       <Link href="/dashboard" className="min-w-0 lg:shrink-0">
         <Logo />
       </Link>
-      {/* The current path is request data, so the highlight streams in after the static shell. */}
-      <Suspense fallback={<NavList path={null} />}>
-        <NavTabs />
+      {/* The path and farm are request data, so the highlight and the farm type's own sections stream in after the static shell. */}
+      <Suspense fallback={<NavList path={null} farmType={null} />}>
+        <Sections next={next} />
       </Suspense>
       {/* Shrinks before the sections do, which shortens the farm's name. */}
       <div className="ml-auto shrink-0 lg:min-w-0 lg:shrink">
@@ -21,4 +22,8 @@ export default function AppHeader({ next }: { next: string }) {
       </div>
     </header>
   );
+}
+
+async function Sections({ next }: { next: string }) {
+  return <NavTabs farmType={(await requireAccount(next)).farmType} />;
 }

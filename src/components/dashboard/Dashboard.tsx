@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { DEFAULT_WIDGETS, moveWidget, widgetInfo, WIDGETS, type WidgetId } from "@/lib/dashboard";
+import { defaultWidgets, moveWidget, widgetInfo, widgetsFor, type WidgetId } from "@/lib/dashboard";
+import type { FarmType } from "@/lib/farmTypes";
 import { card, primaryButton, send } from "../records/format";
 import { WIDGET_BODY } from "./widgets";
 
 const plainButton = "min-h-11 rounded-lg border border-stone-300 bg-white px-4 font-semibold text-stone-800 hover:bg-stone-50 disabled:opacity-40";
 
-export default function Dashboard({ initialWidgets }: { initialWidgets: WidgetId[] }) {
+export default function Dashboard({ initialWidgets, farmType }: { initialWidgets: WidgetId[]; farmType: FarmType }) {
   const [saved, setSaved] = useState(initialWidgets);
   /** The choice being edited, or null when not customizing. */
   const [draft, setDraft] = useState<WidgetId[] | null>(null);
@@ -49,7 +50,7 @@ export default function Dashboard({ initialWidgets }: { initialWidgets: WidgetId
       </div>
 
       {draft && (
-        <Picker chosen={draft} saving={saving} error={error} onChange={edit} onSave={() => save(draft)} onCancel={() => edit(null)} />
+        <Picker farmType={farmType} chosen={draft} saving={saving} error={error} onChange={edit} onSave={() => save(draft)} onCancel={() => edit(null)} />
       )}
 
       {shown.length === 0 ? (
@@ -116,6 +117,7 @@ export default function Dashboard({ initialWidgets }: { initialWidgets: WidgetId
 }
 
 function Picker(props: {
+  farmType: FarmType;
   chosen: WidgetId[];
   saving: boolean;
   error: string | null;
@@ -123,7 +125,7 @@ function Picker(props: {
   onSave: () => void;
   onCancel: () => void;
 }) {
-  const { chosen, saving, error, onChange, onSave, onCancel } = props;
+  const { farmType, chosen, saving, error, onChange, onSave, onCancel } = props;
   return (
     <section className={card} aria-labelledby="picker-heading">
       <h2 id="picker-heading" className="text-lg font-semibold">
@@ -131,7 +133,7 @@ function Picker(props: {
       </h2>
       <p className="mb-4 text-sm text-stone-600">Tick what you want to see. Use the arrows on each widget below to change the order.</p>
       <ul className="grid gap-2 md:grid-cols-2">
-        {WIDGETS.map((w) => (
+        {widgetsFor(farmType).map((w) => (
           <li key={w.id}>
             <label className="flex h-full cursor-pointer items-start gap-3 rounded-lg border border-stone-200 p-3 has-checked:border-green-800 has-checked:bg-green-50">
               <input
@@ -161,7 +163,7 @@ function Picker(props: {
         <button type="button" className={plainButton} disabled={saving} onClick={onCancel}>
           Cancel
         </button>
-        <button type="button" className={`${plainButton} sm:ml-auto`} disabled={saving} onClick={() => onChange(DEFAULT_WIDGETS)}>
+        <button type="button" className={`${plainButton} sm:ml-auto`} disabled={saving} onClick={() => onChange(defaultWidgets(farmType))}>
           Reset to defaults
         </button>
       </div>
