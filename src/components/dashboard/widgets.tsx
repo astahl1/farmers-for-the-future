@@ -12,6 +12,7 @@ import { HerdSizeWidget, MilkIncomeWidget, MilkQualityWidget, MilkWidget } from 
 import PlanTable from "../plans/PlanTable";
 import { useFarmPlans } from "../plans/useFarmPlans";
 import { ORDER, plantable, STATUS, type PlantingData } from "../PlantingAlerts";
+import PricesWidget from "../prices/PricesWidget";
 import { signedUsd, usd } from "../records/format";
 import TasksToAssign from "../tasks/TasksToAssign";
 import { useGet } from "../useGet";
@@ -21,6 +22,7 @@ import ForecastPanel from "../weather/ForecastPanel";
 export const WIDGET_BODY: Record<WidgetId, ComponentType> = {
   "farm-totals": TotalsWidget,
   weather: ForecastPanel,
+  "crop-prices": PricesWidget,
   "field-plans": PlansWidget,
   planting: PlantingWidget,
   "tasks-to-assign": TasksToAssign,
