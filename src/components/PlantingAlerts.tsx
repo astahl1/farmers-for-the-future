@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CROP_RULES, recommend, ruleFor, type PlantingStatus, type Recommendation } from "@/lib/planting/rules";
 import type { FieldWeather } from "@/lib/planting/weather";
 import { card, send } from "./records/format";
@@ -12,6 +12,7 @@ interface FieldRow {
   name: string;
   acres: number;
   plannedCrop: string | null;
+  resting: boolean;
   weather: FieldWeather | null;
   weatherError: string | null;
 }
@@ -34,18 +35,40 @@ const DEFAULT_CROP = "Corn";
 /** The crop to give advice for: the planned one if there are rules for it. */
 export const plantable = (crop: string | null) => (crop && ruleFor(crop) ? crop : DEFAULT_CROP);
 
-export default function PlantingAlerts() {
+/**
+ * The "When to plant" part of Crop Management: soil temperature advice per field
+ * and the farm forecast. Change `version` to load it again after a plan changes.
+ */
+export default function PlantingAlerts({ version }: { version: number }) {
   const [data, setData] = useState<PlantingData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [crops, setCrops] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    send<PlantingData>("/api/planting", "GET").then(setData, (e: Error) => setError(e.message));
-  }, []);
+    let stale = false;
+    send<PlantingData>("/api/planting", "GET").then(
+      (d) => {
+        if (stale) return;
+        setData(d);
+        setError(null);
+      },
+      (e: Error) => !stale && setError(e.message),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [version]);
+
+  // Links to #when-to-plant arrive before this section has loaded, so go there once it has.
+  const section = useRef<HTMLElement>(null);
+  const loaded = data != null;
+  useEffect(() => {
+    if (loaded && window.location.hash === "#when-to-plant") section.current?.scrollIntoView({ block: "start" });
+  }, [loaded]);
 
   const rows = useMemo(
     () =>
-      (data?.fields ?? []).map((f) => {
+      (data?.fields ?? []).filter((f) => !f.resting).map((f) => {
         const crop = crops[f.id] ?? plantable(f.plannedCrop);
         const rec: Recommendation | null = f.weather ? recommend(ruleFor(crop)!, f.weather.days, f.weather.today) : null;
         return { ...f, crop, rec };
@@ -53,33 +76,23 @@ export default function PlantingAlerts() {
     [data, crops],
   );
 
-  if (error) return <p className="mx-auto max-w-6xl px-6 py-6 text-red-800">{error}</p>;
-  if (!data) return <p className="mx-auto max-w-6xl px-6 py-6 text-stone-600">Checking soil temperatures…</p>;
-
+  const resting = (data?.fields ?? []).filter((f) => f.resting);
   const counts = ORDER.map((s) => [s, rows.filter((r) => r.rec?.status === s).length] as const).filter(([, n]) => n > 0);
   const source = rows.find((r) => r.weather)?.weather?.source;
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+    <section ref={section} id="when-to-plant" aria-labelledby="planting-heading" className="mt-3 scroll-mt-20 space-y-5">
       <div>
-        <h1 className="text-3xl font-bold text-forest">Planting</h1>
+        <h2 id="planting-heading" className="text-2xl font-bold text-forest">When to plant</h2>
         <p className="text-stone-600">
-          Soil temperature and the 7-day forecast for each field, checked against the crop you plan to plant in{" "}
-          {data.season}.
+          Soil temperature and the 7-day forecast for each field
+          {data && `, checked against the crop you plan to plant in ${data.season}`}.
         </p>
       </div>
 
-      {rows.length === 0 ? (
-        <section className={card}>
-          <p className="text-stone-700">
-            No fields yet.{" "}
-            <Link href="/map" className="font-semibold text-green-900 underline">
-              Add fields on the map
-            </Link>{" "}
-            to get planting advice for each one.
-          </p>
-        </section>
-      ) : (
+      {error && <p role="alert" className="text-red-800">{error}</p>}
+      {!data && !error && <p className="text-stone-600">Checking soil temperatures…</p>}
+      {data && (
         <>
           {counts.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label="Summary">
@@ -95,21 +108,26 @@ export default function PlantingAlerts() {
               <FieldCard key={f.id} field={f} onCrop={(c) => setCrops((m) => ({ ...m, [f.id]: c }))} />
             ))}
           </div>
-          <section className={card} aria-labelledby="forecast-heading">
-            <h2 id="forecast-heading" className="mb-3 text-lg font-semibold">
-              Farm forecast
-            </h2>
-            <ForecastPanel />
-          </section>
+          {resting.length > 0 && (
+            <p className="text-sm text-stone-600">
+              Resting in {data.season}: {resting.map((f) => f.name).join(", ")}.
+            </p>
+          )}
         </>
       )}
+      <section className={card} aria-labelledby="forecast-heading">
+        <h3 id="forecast-heading" className="mb-3 text-lg font-semibold">
+          Farm forecast
+        </h3>
+        <ForecastPanel />
+      </section>
 
       <p className="text-xs text-stone-500">
         Soil temperature is the daily average at about 2 inches{source ? `, from ${source}` : ""}. These are starting
         rules from Cornell planting guidance: corn at 50°F, soybeans in the mid 50s, oats and barley once the ground
         can be worked. Check the field itself before you plant.
       </p>
-    </main>
+    </section>
   );
 }
 
@@ -126,11 +144,11 @@ function FieldCard({
     <section className={`${card} min-w-0 space-y-4`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">
+          <h3 className="text-lg font-bold">
             <Link href={`/fields/${f.id}`} className="text-green-900 hover:underline">
               {f.name}
             </Link>
-          </h2>
+          </h3>
           <p className="text-sm text-stone-600">{f.acres.toLocaleString()} ac</p>
         </div>
         <label className="flex flex-col text-xs font-semibold text-stone-600">

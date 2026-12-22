@@ -5,15 +5,19 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { planCosts } from "@/lib/plans";
 import { card, usd } from "../records/format";
+import PlantingAlerts from "../PlantingAlerts";
 import PlanEditor from "./PlanEditor";
 import PlanTable from "./PlanTable";
 import { useFarmPlans } from "./useFarmPlans";
 
-export default function FieldPlans() {
+/** Field plans with their estimated costs, then when to plant each field. */
+export default function CropManagement() {
   const params = useSearchParams();
   const [year, setYear] = useState<number | null>(Number(params.get("year")) || null);
   const [editing, setEditing] = useState<string | null>(params.get("field"));
   const { data, error, setStatus, setPlan } = useFarmPlans(year);
+  // Goes up when a plan changes, so the planting advice follows the new crop.
+  const [version, setVersion] = useState(0);
 
   if (error) return <p role="alert" className="mx-auto w-full max-w-6xl px-6 py-6 text-red-800">{error}</p>;
   if (!data) return <p className="mx-auto w-full max-w-6xl px-6 py-6 text-stone-600">Loading…</p>;
@@ -36,8 +40,8 @@ export default function FieldPlans() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-forest">Field plans</h1>
-          <p className="text-stone-600">What each field is scheduled for and what it should cost. Actual costs stay on Finances.</p>
+          <h1 className="text-3xl font-bold text-forest">Crop Management</h1>
+          <p className="text-stone-600">Plan each field, see what it should cost, and know when to plant. Actual costs stay on Finances.</p>
         </div>
         <label className="flex flex-col gap-1 text-sm font-semibold text-stone-800">
           Crop year
@@ -111,11 +115,14 @@ export default function FieldPlans() {
               year={data.year}
               onSaved={(plan) => {
                 setPlan(open.fieldId, plan);
+                setVersion((v) => v + 1);
                 setEditing(null);
               }}
               onCancel={() => setEditing(null)}
             />
           )}
+
+          <PlantingAlerts version={version} />
         </>
       )}
     </main>

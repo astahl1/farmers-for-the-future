@@ -1,13 +1,10 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "./index";
 import { fieldPlans, fields, plannedSprays, seasons } from "./schema";
-import { planningYear, statusFromDates, type FarmPlans, type FieldPlan, type SeedUnit, type SprayCategory } from "@/lib/plans";
+import { farmToday, planningYear, statusFromDates, type FarmPlans, type FieldPlan, type SeedUnit, type SprayCategory } from "@/lib/plans";
 
 const num = (v: string | null) => (v == null ? null : Number(v));
 const str = (v: number | null) => (v == null ? null : String(v));
-
-/** Today's date where the farms are (the pilot is New York only), not in UTC. */
-const farmToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
 export async function farmPlans(farmId: string, askedYear?: number): Promise<FarmPlans> {
   const today = farmToday();
