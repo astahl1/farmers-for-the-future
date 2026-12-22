@@ -9,7 +9,7 @@ import NavTabs, { NavList } from "./NavTabs";
 export default function AppHeader({ next }: { next: string }) {
   return (
     <header className="flex min-h-16 shrink-0 items-center gap-3 bg-forest px-4 text-white sm:gap-6 sm:px-6 lg:gap-4 xl:gap-6">
-      <Link href="/dashboard" className="min-w-0 lg:shrink-0">
+      <Link href="/dashboard" className="min-w-0 max-sm:pr-2 lg:shrink-0">
         <Logo className="w-60 lg:w-55 xl:w-60 min-[86rem]:w-64 2xl:w-72" />
       </Link>
       {/* The path and farm are request data, so the highlight and the farm type's own sections stream in after the static shell. */}

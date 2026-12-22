@@ -1,10 +1,16 @@
-/** The site's name and wording, used by page titles, the logo, and the welcome and sign-in pages. */
+/**
+ * The site's name and wording, used by page titles, the logo, and the welcome and sign-in pages.
+ * "Grow Forward" is a trademark that is applied for, not registered: write ™, never ®.
+ */
 export const BRAND = {
-  name: "Grow Forward Farming",
+  name: "Grow Forward™ Farming",
   tagline: "Everything Your Farm Needs to Grow Forward in One Place.",
-  /** Also what search results show. */
+  /** What search results show. */
   description:
-    "From crop planning and field management to finances, resource planning, and employee task management, Grow Forward Farming brings every aspect of your farming operation together in one platform.",
+    "From crop planning and field management to finances, resource planning, and employee task management, Grow Forward™ Farming brings every aspect of your farming operation together in one platform.",
+  /** The two lines above the feature tiles on the welcome page. */
+  platform: "Grow Forward™ Farming brings every aspect of your farming operation together in one platform.",
+  covers: "From crop planning and field management to finances, resource planning, and employee task management.",
   /** Bullets under the tagline on the welcome page. `emphasis` ends the bullet and stands out. */
   benefits: [
     {

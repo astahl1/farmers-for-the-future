@@ -47,7 +47,9 @@ export default function Home() {
 
       <main className="bg-stone-50">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-          <p className="mx-auto max-w-4xl text-center text-xl text-balance text-forest sm:text-2xl">{BRAND.description}</p>
+          {/* Sized to stay on one line from lg up. */}
+          <p className="text-center text-2xl font-bold text-balance text-forest lg:text-[min(2vw,1.4rem)] lg:whitespace-nowrap">{BRAND.platform}</p>
+          <p className="mt-3 text-center text-xl text-balance text-stone-700">{BRAND.covers}</p>
           <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-16">
             {FEATURES.map((f) => (
               <li key={f.title}>
