@@ -1,17 +1,27 @@
 import { z } from "zod";
 
 /**
- * Open federal agriculture grants from Grants.gov's public search (no key).
+ * Open USDA grants from Grants.gov's public search (no key).
  * https://grants.gov/api/common/search2
  */
 const SEARCH_URL = "https://api.grants.gov/v1/api/search2";
 
-/** Who may apply, in Grants.gov's codes: individuals, for-profits, small businesses, anyone. */
-const ELIGIBILITIES = "21|22|23|99";
+/**
+ * The USDA agencies that fund farms. The site's own "Agriculture" category is
+ * mostly drug research, and NIFA's grants go to universities. The parent code
+ * "USDA" matches nothing, so each agency is named.
+ */
+const AGENCIES = "USDA-AMS|USDA-FSA|USDA-NRCS|USDA-RBCS|USDA-RMA";
+
+/**
+ * Who may apply, in Grants.gov's codes: individuals, for-profits, small
+ * businesses, others, anyone. Farmer programs often use only "others".
+ */
+const ELIGIBILITIES = "21|22|23|25|99";
 const ROWS = 100;
 
-/** Agencies whose agriculture grants are for work abroad. */
-const ABROAD = /^(USDA-FAS|USAID|DOS)\b/;
+/** Listings with no deadline are often left up for years, so older ones are dropped. */
+const UNDATED_DAYS = 365;
 
 export interface FederalGrant {
   id: string;
@@ -43,6 +53,7 @@ const response = z.object({
         title: z.string(),
         agency: z.string().nullish(),
         agencyCode: z.string().nullish(),
+        openDate: z.string().nullish(),
         closeDate: z.string().nullish(),
         oppStatus: z.string(),
       }),
@@ -66,8 +77,9 @@ const isoFromUs = (d: string | null | undefined) => {
 export function federalFromGrantsGov(json: unknown, today: string): FederalGrant[] {
   const parsed = response.safeParse(json);
   if (!parsed.success || parsed.data.errorcode) throw new GrantsGovError("Grants.gov sent an answer the app couldn't read.");
+  const oldest = new Date(Date.parse(today) - UNDATED_DAYS * 86_400_000).toISOString().slice(0, 10);
   return parsed.data.data.oppHits
-    .filter((h) => !ABROAD.test(h.agencyCode ?? ""))
+    .filter((h) => h.closeDate || (isoFromUs(h.openDate) ?? "") >= oldest)
     .map((h) => ({
       id: h.id,
       number: h.number,
@@ -85,7 +97,7 @@ async function search(today: string): Promise<FederalGrants> {
   const res = await fetch(SEARCH_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ rows: ROWS, oppStatuses: "forecasted|posted", fundingCategories: "AG", eligibilities: ELIGIBILITIES }),
+    body: JSON.stringify({ rows: ROWS, oppStatuses: "forecasted|posted", agencies: AGENCIES, eligibilities: ELIGIBILITIES }),
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
   if (!res?.ok) throw new GrantsGovError("Grants.gov couldn't be reached. Try again in a few minutes.");

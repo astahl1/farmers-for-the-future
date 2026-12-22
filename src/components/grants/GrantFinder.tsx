@@ -154,9 +154,9 @@ function Federal({ query, today }: { query: string; today: string }) {
 
   return (
     <section className={card} aria-labelledby="federal-heading">
-      <Heading id="federal-heading" title="More from Grants.gov" count={data ? found.length : undefined} />
+      <Heading id="federal-heading" title="New USDA listings on Grants.gov" count={data ? found.length : undefined} />
       <p className="mt-1 max-w-prose text-sm text-stone-600">
-        Federal agriculture grants that list individuals or businesses as eligible. Many are for research or large projects, so read who can apply first.
+        Loaded live from the federal grants site. Some of these only fund groups that work with farmers, so read who can apply first.
       </p>
       {!data && <p className={`mt-3 text-sm ${error ? "text-red-800" : "text-stone-600"}`}>{error ?? "Checking Grants.gov…"}</p>}
       {data && found.length === 0 && <p className="mt-3 text-sm text-stone-600">{query ? "Nothing here matches your search." : "No grants listed right now."}</p>}
