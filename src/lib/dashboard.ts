@@ -21,7 +21,7 @@ export interface WidgetInfo {
 export const WIDGETS = [
   { id: "farm-totals", title: "Season totals", description: "Acres planted, revenue, costs and net profit.", wide: true, farmTypes: CROP_FARMS },
   { id: "weather", title: "Weather forecast", description: "Today and the next two weeks: temperature, rain, wind and soil temperature.", wide: true },
-  { id: "crop-prices", title: "Crop prices", description: "What buyers pay for corn, soybeans, wheat and hay, next to your break-even.", wide: true, farmTypes: CROP_FARMS },
+  { id: "crop-prices", title: "Commodity prices", description: "What crops, milk, eggs and livestock sell for, and what fertilizer and diesel cost. Pick the ones you want.", wide: true },
   { id: "field-plans", title: "Fields and plans", description: "Every field's status, planned crop, seed, sprays and dates, with estimated costs.", wide: true, farmTypes: CROP_FARMS },
   { id: "planting", title: "When to plant", description: "Which fields are ready to plant, and which should wait.", farmTypes: CROP_FARMS },
   { id: "tasks-to-assign", title: "Tasks to assign", description: "Jobs without a worker, most pressing first." },
