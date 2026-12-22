@@ -34,7 +34,14 @@ export default function Home() {
         </header>
         <div className="relative mx-auto w-full max-w-5xl px-4 pt-8 pb-80 text-center sm:px-6 sm:pb-96 lg:pt-12 lg:pb-[26rem]">
           <h1 className="text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl lg:text-6xl">{BRAND.tagline}</h1>
-          <p className="mx-auto mt-6 max-w-3xl text-lg text-balance text-white sm:text-xl">{BRAND.detail}</p>
+          <ul className="mx-auto mt-8 max-w-4xl list-disc space-y-4 pl-6 text-left text-xl text-white marker:text-wheat sm:text-2xl">
+            {BRAND.benefits.map((b) => (
+              <li key={b.text} className="pl-1 text-pretty">
+                {b.text}
+                {b.emphasis && <strong className="text-[1.25em] leading-none font-bold text-wheat"> {b.emphasis}</strong>}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
