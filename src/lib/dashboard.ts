@@ -21,6 +21,7 @@ export const WIDGETS = [
   { id: "field-plans", title: "Fields and plans", description: "Every field's status, planned crop, seed, sprays and dates, with estimated costs.", wide: true },
   { id: "planting", title: "When to plant", description: "Which fields are ready to plant, and which should wait." },
   { id: "tasks-to-assign", title: "Tasks to assign", description: "Jobs without a worker, most pressing first." },
+  { id: "grants", title: "Grant deadlines", description: "Grants and cost share open now, nearest deadline first." },
   { id: "records-to-finish", title: "Records to finish", description: "Fields missing a season, a yield or a price." },
   { id: "field-profit", title: "Profit by field", description: "Your fields ranked by profit per acre." },
   { id: "crop-profit", title: "Profit by crop", description: "How each crop compares, per acre and in total." },
@@ -32,7 +33,7 @@ export type WidgetId = (typeof WIDGETS)[number]["id"];
 const IDS = WIDGETS.map((w) => w.id) as [WidgetId, ...WidgetId[]];
 
 /** What a new account sees until it saves its own choice. */
-export const DEFAULT_WIDGETS: WidgetId[] = ["farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "records-to-finish"];
+export const DEFAULT_WIDGETS: WidgetId[] = ["farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "grants", "records-to-finish"];
 
 export const widgetInfo = (id: WidgetId): WidgetInfo => WIDGETS.find((w) => w.id === id)!;
 
