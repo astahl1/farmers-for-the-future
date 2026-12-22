@@ -5,9 +5,9 @@ import type { GrantProgram } from "./programs";
  * these, so every fact must come from the program's official page.
  *
  * To update one: open `url`, correct anything that changed, and set `checkedOn`
- * to the date the page was read. A past `closes` date shows as closed on its
- * own, so a stale entry never looks open. Leave out anything the official page
- * doesn't say.
+ * to the date the page was read. A program leaves the page after its `closes`
+ * date, so a stale entry never looks open. Keep closed ones here for their next
+ * round. Leave out anything the official page doesn't say.
  */
 export const PROGRAMS: GrantProgram[] = [
   {

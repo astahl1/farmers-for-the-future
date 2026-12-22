@@ -85,8 +85,8 @@ thread.
 - **Grants** (`/grants`): grants, cost share and farm payments for New York
   field-crop farms, nearest deadline first, checked against the farm's mapped
   acres and crops. The list is kept by hand in `src/lib/grants/catalog.ts`, each
-  entry with its official page and the date it was checked; passed deadlines
-  show as closed on their own. Below it, open USDA grants come
+  entry with its official page and the date it was checked; programs
+  drop off the page once their deadline passes. Below it, open USDA grants come
   live from Grants.gov (`src/lib/grants/federal.ts`, no key). The "Grant
   deadlines" dashboard widget shows the same list.
 
