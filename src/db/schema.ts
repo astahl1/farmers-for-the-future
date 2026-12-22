@@ -399,3 +399,42 @@ export const photoReads = pgTable(
   },
   (t) => [primaryKey({ columns: [t.farmId, t.day] })],
 );
+
+/** How many animals a dairy farm had on a day. The newest count is the current herd. */
+export const herdCounts = pgTable(
+  "herd_counts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    countedOn: date("counted_on").notNull(),
+    milking: integer("milking").notNull(),
+    dry: integer("dry").notNull(),
+    heifers: integer("heifers").notNull(),
+    calves: integer("calves").notNull(),
+  },
+  (t) => [unique("herd_counts_farm_date_unique").on(t.farmId, t.countedOn)],
+);
+
+/** Milk from one day, or from one bulk tank pickup that covers several days. */
+export const milkRecords = pgTable(
+  "milk_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    /** The last day the milk is from. */
+    recordedOn: date("recorded_on").notNull(),
+    /** How many days of milking it covers, ending on recordedOn. No two records cover the same day. */
+    days: integer("days").notNull().default(1),
+    pounds: integer("pounds").notNull(),
+    cowsMilked: integer("cows_milked").notNull(),
+    fatPct: numeric("fat_pct", { precision: 4, scale: 2, mode: "number" }),
+    proteinPct: numeric("protein_pct", { precision: 4, scale: 2, mode: "number" }),
+    /** Somatic cell count in thousands per mL, the way milk checks print it. */
+    scc: integer("scc"),
+  },
+  (t) => [unique("milk_records_farm_date_unique").on(t.farmId, t.recordedOn)],
+);

@@ -24,5 +24,8 @@ export const farmTypeLabel = (type: FarmType) => FARM_TYPES.find((t) => t.value 
 /** Farms that get the crop sections and widgets: field plans, planting and crop finances. */
 export const CROP_FARMS: FarmType[] = ["field_crops", "produce", "mixed", "other"];
 
+/** Farms that get the herd and milk section and widgets. */
+export const MILK_FARMS: FarmType[] = ["dairy", "mixed"];
+
 /** Whether a section or widget is for this type of farm; without `farmTypes` it is for all of them. */
 export const suits = (item: { farmTypes?: readonly FarmType[] }, type: FarmType) => !item.farmTypes || item.farmTypes.includes(type);

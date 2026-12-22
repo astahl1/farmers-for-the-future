@@ -22,7 +22,8 @@ describe("dashboard widgets", () => {
 
   it("leaves crop widgets off animal farms", () => {
     expect(knownWidgets(["costs", "weather"], "dairy")).toEqual(["weather"]);
-    expect(defaultWidgets("dairy")).toEqual(["weather", "tasks-to-assign", "grants"]);
+    expect(defaultWidgets("dairy")).toEqual(["herd", "milk-quality", "milk", "weather", "tasks-to-assign", "grants"]);
+    expect(knownWidgets(["milk", "weather"], "field_crops")).toEqual(["weather"]);
     expect(widgetsFor("mixed")).toEqual([...WIDGETS]);
   });
 

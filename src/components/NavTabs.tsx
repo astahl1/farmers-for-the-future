@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { CROP_FARMS, suits, type FarmType } from "@/lib/farmTypes";
+import { CROP_FARMS, MILK_FARMS, suits, type FarmType } from "@/lib/farmTypes";
 
 type NavItem = {
   href: string;
@@ -22,6 +22,7 @@ type NavItem = {
 /** Phones have room for five primary sections next to "More". */
 export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", short: "Home", match: ["/dashboard"], icon: "M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z", primary: true },
+  { href: "/herd", label: "Herd and milk", short: "Herd", match: ["/herd"], icon: "M10 3h4v4l2.5 3.5V21h-9V10.5L10 7zM7.5 14h9", primary: true, farmTypes: MILK_FARMS },
   { href: "/map", label: "Field map", short: "Map", match: ["/map"], icon: "M4 6.5 9.5 4l5 2.5L20 4v13.5L14.5 20l-5-2.5L4 20zM9.5 4v13.5M14.5 6.5V20", primary: true },
   { href: "/plans", label: "Field plans", short: "Plans", match: ["/plans"], icon: "M6 4h12v16H6zM9 9h6M9 12.5h6M9 16h3.5", farmTypes: CROP_FARMS },
   { href: "/farm", label: "Farm finances", short: "Finances", match: ["/farm", "/fields"], icon: "M4 20h16M6.5 20v-6M12 20V10M17.5 20V5", primary: true, farmTypes: CROP_FARMS },
@@ -31,6 +32,8 @@ export const NAV: NavItem[] = [
   { href: "/grants", label: "Grants", short: "Grants", match: ["/grants"], icon: "M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM9 13l-1.5 7 4.5-2.5 4.5 2.5L15 13" },
 ];
 
+/** How many sections fit next to "More" on a phone. */
+const BAR_ROOM = 5;
 const MORE_ICON = "M5 12h.01M12 12h.01M19 12h.01";
 
 const isActive = (item: NavItem, path: string | null) =>
@@ -53,12 +56,14 @@ export default function NavTabs({ farmType }: { farmType: FarmType }) {
  * The sections for a given path; with no path (while loading), none is highlighted.
  * With no farm type yet, only the sections every farm has are shown.
  * Phones and tablets show the bar along the bottom, in thumb's reach. Wide screens
- * show it in the header, and from `xl` there is room for every section without "More".
+ * show it in the header, and from `xl` most farms have room for every section without "More".
  */
 export function NavList({ path, farmType }: { path: string | null; farmType: FarmType | null }) {
   const sections = NAV.filter((item) => (farmType ? suits(item, farmType) : !item.farmTypes));
-  const primary = sections.filter((item) => item.primary);
-  const overflow = sections.filter((item) => !item.primary);
+  const primary = sections.filter((item) => item.primary).slice(0, BAR_ROOM);
+  const overflow = sections.filter((item) => !primary.includes(item));
+  // Farms with both crops and animals have more sections than fit beside the farm's name until `2xl`.
+  const long = sections.length > 8;
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const more = useRef<HTMLDivElement>(null);
@@ -91,7 +96,7 @@ export function NavList({ path, farmType }: { path: string | null; farmType: Far
       {primary.map((item) => (
         <Tab key={item.href} item={item} active={isActive(item, path)} onClick={() => setOpen(false)} />
       ))}
-      <div ref={more} className="relative flex xl:hidden">
+      <div ref={more} className={`relative flex ${long ? "2xl:hidden" : "xl:hidden"}`}>
         <button
           ref={button}
           type="button"
@@ -128,7 +133,7 @@ export function NavList({ path, farmType }: { path: string | null; farmType: Far
         </div>
       </div>
       {overflow.map((item) => (
-        <Tab key={item.href} item={item} active={isActive(item, path)} className="hidden xl:flex" />
+        <Tab key={item.href} item={item} active={isActive(item, path)} className={long ? "hidden 2xl:flex" : "hidden xl:flex"} />
       ))}
     </nav>
   );

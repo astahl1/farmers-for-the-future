@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CROP_FARMS, suits, type FarmType } from "./farmTypes";
+import { CROP_FARMS, MILK_FARMS, suits, type FarmType } from "./farmTypes";
 
 export interface WidgetInfo {
   id: string;
@@ -29,6 +29,9 @@ export const WIDGETS = [
   { id: "field-profit", title: "Profit by field", description: "Your fields ranked by profit per acre.", farmTypes: CROP_FARMS },
   { id: "crop-profit", title: "Profit by crop", description: "How each crop compares, per acre and in total.", farmTypes: CROP_FARMS },
   { id: "costs", title: "Costs per planted acre", description: "Where the money goes: seed, fertilizer, sprays, labor and land.", farmTypes: CROP_FARMS },
+  { id: "herd", title: "Herd size", description: "Milking cows, dry cows, heifers and calves.", farmTypes: MILK_FARMS },
+  { id: "milk", title: "Milk production", description: "Milk per day and per cow, with the last 30 days.", wide: true, farmTypes: MILK_FARMS },
+  { id: "milk-quality", title: "Milk quality", description: "Latest butterfat, protein and somatic cell count.", farmTypes: MILK_FARMS },
 ] as const satisfies readonly WidgetInfo[];
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];
@@ -36,7 +39,7 @@ export type WidgetId = (typeof WIDGETS)[number]["id"];
 const IDS = WIDGETS.map((w) => w.id) as [WidgetId, ...WidgetId[]];
 
 /** What a new farm shows until someone saves their own choice; each farm gets the ones that suit its type. */
-const DEFAULTS: WidgetId[] = ["farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "grants", "records-to-finish"];
+const DEFAULTS: WidgetId[] = ["herd", "milk-quality", "milk", "farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "grants", "records-to-finish"];
 
 export const widgetInfo = (id: WidgetId): WidgetInfo => WIDGETS.find((w) => w.id === id)!;
 
