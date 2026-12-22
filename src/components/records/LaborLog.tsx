@@ -68,7 +68,7 @@ export default function LaborLog({
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
           <thead>
             <tr className="border-b border-stone-200 text-left text-xs text-stone-600">

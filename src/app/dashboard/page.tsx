@@ -5,7 +5,7 @@ import Dashboard from "@/components/dashboard/Dashboard";
 import { getDashboardWidgets } from "@/db/dashboard";
 import { requireAccount } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Dashboard · Farmers for the Future" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default function DashboardPage() {
   return (

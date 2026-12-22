@@ -62,7 +62,7 @@ export default function PlantingAlerts() {
   return (
     <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:px-6">
       <div>
-        <h1 className="text-3xl font-bold text-[#1c2b22]">Planting</h1>
+        <h1 className="text-3xl font-bold text-forest">Planting</h1>
         <p className="text-stone-600">
           Soil temperature and the 7-day forecast for each field, checked against the crop you plan to plant in{" "}
           {data.season}.

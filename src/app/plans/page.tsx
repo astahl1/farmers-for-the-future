@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import AppHeader from "@/components/AppHeader";
 import FieldPlans from "@/components/plans/FieldPlans";
 
-export const metadata: Metadata = { title: "Field plans · Farmers for the Future" };
+export const metadata: Metadata = { title: "Field plans" };
 
 export default function PlansPage() {
   return (

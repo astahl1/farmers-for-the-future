@@ -1,4 +1,4 @@
-# Farmers for the Future
+# Grow Forward Farming
 
 Field-by-field profit and planting planner for row-crop farms. Farmers map their
 fields, log crops and inputs, and see what each acre earns; later phases add
@@ -73,6 +73,15 @@ thread.
 Not yet: password reset by email, inviting a second person to a farm,
 planting alerts sent by email or text.
 
+## Look and wording
+
+The name and tagline are in `src/lib/brand.ts`, the logo in
+`src/components/Logo.tsx` (and `src/app/icon.svg`), and the earth-tone colors in
+`src/app/globals.css`, which re-tints Tailwind's `green`, `stone`, `amber`,
+`red` and `sky` so every page follows. Sections of the app are listed once, in
+`src/components/NavTabs.tsx`: in the header on wide screens, in a bar along the
+bottom on phones and tablets.
+
 ## Run it locally
 
 Needs Node 22+ and Docker (or any Postgres 16 with PostGIS 3).
@@ -107,6 +116,14 @@ weather.
    and then builds, so the database tables are created or updated on every
    production deploy. Preview deploys skip migrations because they share the
    live database; set `MIGRATE_PREVIEWS=1` if you give previews their own.
+
+### Custom domain (growforwardfarming.com)
+
+In Vercel, open the project's **Settings → Domains → Add Existing**, add
+`growforwardfarming.com` with its `www` version, and copy the DNS records it
+shows into the domain registrar's DNS page. Nothing in the app needs changing:
+links are relative and sign-in cookies belong to whichever address is open, so
+people sign in once more on the new one.
 
 Notes: keep connection strings in Vercel's settings only. The failed-sign-in
 limit is kept in memory per server instance, so on Vercel it is a soft limit

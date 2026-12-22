@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Grow Forward Farming's colors. Tailwind's own scales are re-tinted to earth
+ * tones, so `bg-green-800` or `text-stone-600` anywhere in the app is on brand:
+ *   forest  the brand green: header, headings
+ *   green   crops: buttons, links, "good"
+ *   stone   soil: page background, borders, text
+ *   amber   ripe grain: cautions, the current tab
+ *   red     clay: losses, errors
+ *   sky     pond water: rain, cold and wet soil
+ */
+@theme {
+  --color-forest: #00402d;
+  --color-sage: #c4debc;
+  --color-wheat: #e3b75a;
+
+  --color-green-50: #eff5e9;
+  --color-green-100: #dce9d1;
+  --color-green-300: #a5c493;
+  --color-green-700: #3d7349;
+  --color-green-800: #1b5e40;
+  --color-green-900: #0b4a33;
+
+  --color-stone-50: #faf7f0;
+  --color-stone-100: #f3eee3;
+  --color-stone-200: #e4dbc9;
+  --color-stone-300: #cfc2a9;
+  --color-stone-400: #a59679;
+  --color-stone-500: #736650;
+  --color-stone-600: #5e5340;
+  --color-stone-700: #4a4031;
+  --color-stone-800: #382f23;
+  --color-stone-900: #282118;
+
+  --color-amber-50: #fbf3de;
+  --color-amber-300: #e8c97f;
+  --color-amber-400: #dcac49;
+  --color-amber-600: #a9761c;
+  --color-amber-800: #7a5110;
+  --color-amber-900: #633f0e;
+  --color-amber-950: #3f2807;
+
+  --color-red-50: #fbeee8;
+  --color-red-100: #f4d9cc;
+  --color-red-700: #a43c22;
+  --color-red-800: #8a2f1a;
+  --color-red-900: #6c2413;
+
+  --color-sky-50: #edf4f4;
+  --color-sky-100: #d8e7ea;
+  --color-sky-300: #a2c3cb;
+  --color-sky-600: #4c8494;
+  --color-sky-700: #376b7a;
+  --color-sky-800: #2a5462;
+  --color-sky-900: #21434f;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-libre-franklin), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
+  accent-color: var(--color-green-800);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-stone-100);
+  color: var(--color-stone-900);
+}
+
+/* Room for the bar along the bottom of phones and tablets (see NavTabs). */
+@media (width < 64rem) {
+  body:has([data-bottom-nav]) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-amber-400);
+  outline-offset: 2px;
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AppHeader from "@/components/AppHeader";
 import FarmProfit from "@/components/FarmProfit";
 
-export const metadata: Metadata = { title: "Farm profit · Farmers for the Future" };
+export const metadata: Metadata = { title: "Farm profit" };
 
 export default function FarmPage() {
   return (

@@ -20,5 +20,5 @@ export async function send<T>(url: string, method: string, body?: unknown): Prom
 
 export const inputClass = "min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 text-base font-normal";
 export const labelClass = "flex flex-col gap-1 text-sm font-semibold text-stone-800";
-export const primaryButton = "min-h-11 rounded-lg bg-green-800 px-4 font-semibold text-white disabled:opacity-50";
-export const card = "rounded-xl bg-white p-5 shadow-sm";
+export const primaryButton = "min-h-11 rounded-lg bg-green-800 px-4 font-semibold text-white hover:bg-green-900 disabled:opacity-50";
+export const card = "rounded-xl border border-stone-200 bg-white p-5";
