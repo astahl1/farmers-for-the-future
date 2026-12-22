@@ -36,9 +36,10 @@ export default function GrantFinder() {
   if (!data) return <p className="mx-auto max-w-6xl px-6 py-6 text-stone-600">Loading grants…</p>;
 
   const { today, farm } = data;
-  const found = sortPrograms(data.programs, today).filter((p) => (!topic || p.topic === topic) && matchesSearch(programText(p), query.trim()));
-  const open = found.filter((p) => canApplyNow(p, today));
-  const later = found.filter((p) => !canApplyNow(p, today));
+  // Programs nobody can apply to now stay in the catalog but aren't shown until they reopen.
+  const available = sortPrograms(data.programs, today).filter((p) => canApplyNow(p, today));
+  const topics = TOPICS.filter((t) => available.some((p) => p.topic === t.value));
+  const open = available.filter((p) => (!topic || p.topic === topic) && matchesSearch(programText(p), query.trim()));
   const list = (programs: GrantProgram[]) => (
     <ul className="divide-y divide-stone-200">
       {programs.map((p) => (
@@ -63,7 +64,7 @@ export default function GrantFinder() {
           Type
           <select value={topic} onChange={(e) => setTopic(e.target.value as Topic | "")} className={inputClass}>
             <option value="">All types</option>
-            {TOPICS.map((t) => (
+            {topics.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
@@ -76,13 +77,6 @@ export default function GrantFinder() {
         <Heading id="open-heading" title="Open now" count={open.length} />
         {open.length ? list(open) : <p className="mt-1 text-sm text-stone-600">No open programs match. Try another search or type.</p>}
       </section>
-
-      {later.length > 0 && (
-        <section className={card} aria-labelledby="later-heading">
-          <Heading id="later-heading" title="Not open right now" count={later.length} />
-          {list(later)}
-        </section>
-      )}
 
       {/* Grants.gov listings aren't sorted into the app's types, so a type filter hides them. */}
       {!topic && <Federal query={query.trim()} today={today} />}
@@ -112,7 +106,7 @@ function Program({ program: p, farm, today }: { program: GrantProgram; farm: Far
             {p.agency} · {topicLabel(p.topic)}
           </p>
         </div>
-        <WindowBadge {...windowLabel(p, today)} muted={!canApplyNow(p, today)} />
+        <WindowBadge {...windowLabel(p, today)} />
       </div>
       <p className="mt-2 max-w-prose">{p.summary}</p>
       {notes.map((n) => (
