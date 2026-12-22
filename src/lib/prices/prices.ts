@@ -68,6 +68,8 @@ export interface FailedReport {
   reason: FailReason;
   /** What USDA answered, for whoever looks into it. Never holds the key. */
   detail: string;
+  /** One of USDA's rows, when the app didn't recognize the prices in it. */
+  sample?: string;
 }
 
 /** Days after which a report is too old to pass for today's price; allows for weekends and a holiday. */

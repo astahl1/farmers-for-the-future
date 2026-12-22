@@ -9,7 +9,7 @@ const grain = (over: object = {}) => ({
   delivery_point: "Country Elevators", current: "Yes", avg_price: 4, "price Min": 3.9, "price Max": 4.1, ...over,
 });
 const hay = (over: object = {}) => ({
-  report_date: "12/21/2026", commodity: "Hay", class: "Orchard Grass", quality: "Good", price_unit: "Per Ton", average_Price: 200, price_Min: 180, price_Max: 220,
+  report_date: "12/21/2026", commodity: "Hay", class: "Orchard Grass", quality: "Good", price_Unit: "Per Ton", average_Price: 200, price_Min: 180, price_Max: 220,
   current_Quantity: 10, ...over,
 });
 
@@ -43,6 +43,13 @@ describe("USDA hay auction", () => {
     const results = sold.map(([kind, tons, price]) => hay({ class: kind, current_Quantity: tons, average_Price: price }));
     const quotes = quotesFromUsda({ results }, hayAuction);
     expect(quotes.map((q) => [q.crop, Math.round(q.average)])).toEqual([["grass-hay", 283], ["alfalfa-hay", 301]]);
+  });
+
+  it("reads the column names USDA uses in its other hay reports, where 0 means no average", () => {
+    const row = { report_begin_date: "12/21/2026", category: "Hay (Conventional)", class: "Alfalfa", quality: "Good", price_Unit: "Per Ton", price_Min: 295, price_Max: 365, average_Price: 0, wtd_Avg_Price: 320.43 };
+    expect(quotesFromUsda({ results: [row, { ...row, category: "Hay (Organic)", wtd_Avg_Price: 500 }, { ...row, price_Unit: "Per Bale", wtd_Avg_Price: 9 }] }, hayAuction)).toMatchObject([
+      { crop: "alfalfa-hay", date: "2026-12-21", average: 320.43, low: 295, high: 365 },
+    ]);
   });
 
   it("weights good-grade hay by tons and keeps alfalfa apart from grass", () => {
