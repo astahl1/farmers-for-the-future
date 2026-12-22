@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
 import FarmPhoto from "../FarmPhoto";
+import LegalLinks from "../legal/LegalLinks";
 import Logo from "../Logo";
 
 export default function AuthShell({ title, children }: { title: string; children: ReactNode }) {
@@ -20,6 +21,7 @@ export default function AuthShell({ title, children }: { title: string; children
       <main className="mx-auto w-full max-w-sm px-5 py-10 lg:self-center">
         <h1 className="mb-6 text-3xl font-bold text-forest">{title}</h1>
         {children}
+        <LegalLinks className="mt-6 justify-center text-sm text-stone-600" />
       </main>
     </div>
   );

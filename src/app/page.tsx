@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FarmPhoto from "@/components/FarmPhoto";
+import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 
@@ -72,7 +73,10 @@ export default function Home() {
               Sign in
             </Link>
           </div>
-          <p className="w-full text-sm text-sage">Farm picture made with AI.</p>
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-6 text-sm text-sage">
+            <p>Farm picture made with AI.</p>
+            <LegalLinks className="[&_a:hover]:text-white" />
+          </div>
         </div>
       </footer>
     </>

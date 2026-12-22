@@ -144,6 +144,13 @@ The name and tagline are in `src/lib/brand.ts`, the logo in
 bottom on phones and tablets. Below 1280 px, only sections marked `primary` are
 in the bar (phones have room for five) and the rest are under "More".
 
+## Privacy and terms
+
+`/privacy` and `/terms` are linked at the bottom of the welcome, sign-in and
+profile pages. The business name, contact email and date are in `src/lib/legal.ts`.
+When the app starts collecting
+something new or calls another service, update the privacy page and its date.
+
 ## Run it locally
 
 Needs Node 22+ and Docker (or any Postgres 16 with PostGIS 3).

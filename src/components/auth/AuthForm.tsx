@@ -51,6 +51,19 @@ export default function AuthForm({ mode, next }: { mode: "signin" | "signup"; ne
           {state.error}
         </p>
       )}
+      {signup && (
+        <p className="text-sm text-stone-600">
+          By creating an account, you agree to the{" "}
+          <Link href="/terms" className="font-semibold text-green-900 underline">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="font-semibold text-green-900 underline">
+            privacy policy
+          </Link>
+          .
+        </p>
+      )}
       <button
         type="submit"
         disabled={pending}
