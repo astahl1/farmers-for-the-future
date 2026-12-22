@@ -48,7 +48,7 @@ thread.
 - **Profit calculator** (`src/lib/profit.ts`): cost per acre by category,
   revenue, profit, break-even price and yield, with tests.
 
-- **Farm profit** (`/farm`): every field for a crop year ranked by profit per
+- **Farm finances** (`/farm`): every field for a crop year ranked by profit per
   acre, farm totals, results by crop, and costs per planted acre by category.
   "Show on map" opens the field map zoomed to that field (`/map?field=<id>`).
 

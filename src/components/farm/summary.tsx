@@ -3,7 +3,7 @@ import type { CostCategory } from "@/lib/profit";
 import { categoryLabel } from "@/lib/records";
 import { signedUsd, usd } from "../records/format";
 
-/** Pieces of a crop year's results, shared by the Farm profit page and the dashboard. */
+/** Pieces of a crop year's results, shared by the Farm finances page and the dashboard. */
 
 const catLabel = (c: CostCategory) => (c === "labor" ? "Labor and custom work" : c === "land" ? "Land" : categoryLabel(c));
 export const profitClass = (n: number | null) => (n == null ? "" : n >= 0 ? "text-green-800" : "text-red-800");

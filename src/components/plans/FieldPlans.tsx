@@ -37,7 +37,7 @@ export default function FieldPlans() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-forest">Field plans</h1>
-          <p className="text-stone-600">What each field is scheduled for and what it should cost. Actual costs stay on Farm profit.</p>
+          <p className="text-stone-600">What each field is scheduled for and what it should cost. Actual costs stay on Farm finances.</p>
         </div>
         <label className="flex flex-col gap-1 text-sm font-semibold text-stone-800">
           Crop year
