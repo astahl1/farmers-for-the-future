@@ -14,7 +14,7 @@ type NavItem = {
   match: string[];
   /** A 24×24 line drawing. */
   icon: string;
-  /** Always in the bar. The other sections sit under "More" until the screen is wide enough for all of them. */
+  /** Always in the bar. The other sections sit under "More" on phones and tablets. */
   primary?: boolean;
   /** Only these types of farm have the section. Leave it out for all of them. */
   farmTypes?: FarmType[];
@@ -38,9 +38,9 @@ const BAR_ROOM = 5;
 const isActive = (item: NavItem, path: string | null) =>
   !!path && item.match.some((m) => path === m || path.startsWith(`${m}/`));
 
-/** A tab in the bar: icon over a short label on phones and tablets, the full label in the header. */
+/** A tab in the bar: icon over a short label on phones and tablets, the full label in the row under the header. */
 const tabClass = (active: boolean) =>
-  `flex h-16 w-full flex-col items-center justify-center gap-0.5 whitespace-nowrap border-t-3 text-xs font-semibold lg:h-auto lg:w-auto lg:border-t-0 lg:border-b-3 lg:px-3 xl:px-2 2xl:px-3 lg:pt-[3px] lg:text-[0.9375rem] ${
+  `flex h-16 w-full flex-col items-center justify-center gap-0.5 whitespace-nowrap border-t-3 text-xs font-semibold lg:h-12 lg:w-auto lg:border-t-0 lg:border-b-3 lg:px-3 lg:pt-[3px] lg:text-[0.9375rem] ${
     active
       ? "border-green-800 text-green-900 lg:border-wheat lg:text-white"
       : "border-transparent text-stone-600 lg:text-sage lg:hover:bg-white/10 lg:hover:text-white"
@@ -55,14 +55,12 @@ export default function NavTabs({ farmType }: { farmType: FarmType }) {
  * The sections for a given path; with no path (while loading), none is highlighted.
  * With no farm type yet, only the sections every farm has are shown.
  * Phones and tablets show the bar along the bottom, in thumb's reach. Wide screens
- * show it in the header, and from `xl` most farms have room for every section without "More".
+ * show it as a banner under the header, with room for every section without "More".
  */
 export function NavList({ path, farmType }: { path: string | null; farmType: FarmType | null }) {
   const sections = NAV.filter((item) => (farmType ? suits(item, farmType) : !item.farmTypes));
   const primary = sections.filter((item) => item.primary).slice(0, BAR_ROOM);
   const overflow = sections.filter((item) => !primary.includes(item));
-  // Farms with both crops and animals have more sections than fit beside the farm's name until `2xl`.
-  const long = sections.length > 8;
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const more = useRef<HTMLDivElement>(null);
@@ -90,12 +88,12 @@ export function NavList({ path, farmType }: { path: string | null; farmType: Far
     <nav
       aria-label="Main"
       data-bottom-nav
-      className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:static lg:flex lg:gap-1 xl:gap-0 2xl:gap-1 lg:self-stretch lg:border-0 lg:bg-transparent lg:pb-0"
+      className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:static lg:flex lg:border-0 lg:bg-green-800 lg:px-3 lg:pb-0"
     >
       {primary.map((item) => (
         <Tab key={item.href} item={item} active={isActive(item, path)} onClick={() => setOpen(false)} />
       ))}
-      <div ref={more} className={`relative flex ${long ? "2xl:hidden" : "xl:hidden"}`}>
+      <div ref={more} className="relative flex lg:hidden">
         <button
           ref={button}
           type="button"
@@ -104,13 +102,13 @@ export function NavList({ path, farmType }: { path: string | null; farmType: Far
           onClick={() => setOpen(!open)}
           className={`cursor-pointer ${tabClass(overflow.some((item) => isActive(item, path)))}`}
         >
-          <Icon d={ICONS.more} className="h-6 w-6 lg:hidden" strokeWidth={3} />
+          <Icon d={ICONS.more} className="h-6 w-6" strokeWidth={3} />
           More
         </button>
         <div
           id={menuId}
           hidden={!open}
-          className="absolute right-2 bottom-full mb-2 min-w-52 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg lg:top-full lg:bottom-auto lg:mt-1 lg:mb-0"
+          className="absolute right-2 bottom-full mb-2 min-w-52 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg"
         >
           {overflow.map((item) => {
             const active = isActive(item, path);
@@ -132,7 +130,7 @@ export function NavList({ path, farmType }: { path: string | null; farmType: Far
         </div>
       </div>
       {overflow.map((item) => (
-        <Tab key={item.href} item={item} active={isActive(item, path)} className={long ? "hidden 2xl:flex" : "hidden xl:flex"} />
+        <Tab key={item.href} item={item} active={isActive(item, path)} className="hidden lg:flex" />
       ))}
     </nav>
   );

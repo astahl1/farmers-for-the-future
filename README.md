@@ -140,9 +140,9 @@ The name and tagline are in `src/lib/brand.ts`, the logo in
 `src/components/Logo.tsx` (and `src/app/icon.svg`), and the earth-tone colors in
 `src/app/globals.css`, which re-tints Tailwind's `green`, `stone`, `amber`,
 `red` and `sky` so every page follows. Sections of the app are listed once, in
-`src/components/NavTabs.tsx`: in the header on wide screens, in a bar along the
-bottom on phones and tablets. Below 1280 px, only sections marked `primary` are
-in the bar (phones have room for five) and the rest are under "More".
+`src/components/NavTabs.tsx`: in a row under the header on wide screens, in a bar
+along the bottom on phones and tablets. Only sections marked `primary` are in
+that bar (phones have room for five) and the rest are under "More".
 
 ## Privacy and terms
 

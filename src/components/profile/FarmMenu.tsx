@@ -49,7 +49,7 @@ export default function FarmMenu({ farms, current, avatar }: { farms: FarmSummar
         className="flex min-h-11 max-w-full items-center gap-2 rounded-lg px-1 text-sage hover:bg-white/10 hover:text-white"
       >
         {avatar}
-        <span className="max-w-20 truncate sm:max-w-40 lg:hidden xl:inline">{name}</span>
+        <span className="max-w-20 truncate sm:max-w-40">{name}</span>
         <svg viewBox="0 0 12 12" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m2 4 4 4 4-4" />
         </svg>
