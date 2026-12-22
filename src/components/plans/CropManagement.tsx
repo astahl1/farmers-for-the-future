@@ -65,7 +65,7 @@ export default function CropManagement() {
       {data.fields.length === 0 ? (
         <section className={`${card} text-stone-700`}>
           Add your fields first, then plan them here.{" "}
-          <Link href="/map" className="font-semibold text-green-900 underline">
+          <Link href="/map?view=map" className="font-semibold text-green-900 underline">
             Open the property map
           </Link>
         </section>

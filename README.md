@@ -20,7 +20,9 @@ thread.
   dashboard and the planting page. Other pages can read it from
   `GET /api/forecast`, which also says which place it is for (ZIP codes are
   located with the Census Bureau, `src/lib/weather/zip.ts`), or reuse `src/components/weather/ForecastPanel.tsx`.
-- **Property** (`/map`): trace field boundaries on aerial photos (New York's
+- **Property** (`/map`): opens on a list of every field with its acres, planting
+  status and a "Show on map" link. The map (`/map?view=map`) is one click away:
+  trace field boundaries on aerial photos (New York's
   6-12 inch orthoimagery up close, USDA NAIP elsewhere), with the acreage shown
   live while tracing; name and save them, zoom to and delete fields. Saved acres
   are computed with PostGIS (geodesic area) and self-intersecting drawings are

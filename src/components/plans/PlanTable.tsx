@@ -129,7 +129,8 @@ function PlanCells({ row: { plan, acres } }: { row: FieldPlanRow }) {
   );
 }
 
-function StatusPicker({ row, onStatus }: { row: FieldPlanRow; onStatus: (fieldId: string, status: FieldStatus | null) => void }) {
+/** Shows a field's status and saves the farmer's own choice. */
+export function StatusPicker({ row, onStatus }: { row: FieldPlanRow; onStatus: (fieldId: string, status: FieldStatus | null) => void }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const change = async (e: React.ChangeEvent<HTMLSelectElement>) => {
