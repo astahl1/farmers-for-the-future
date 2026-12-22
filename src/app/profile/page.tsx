@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import AppHeader from "@/components/AppHeader";
+import LegalLinks from "@/components/legal/LegalLinks";
 import FarmList from "@/components/profile/FarmList";
 import ProfileForm from "@/components/profile/ProfileForm";
 import { getProfile, listFarms, photoVersion } from "@/db/profile";
@@ -19,6 +20,7 @@ export default function ProfilePage() {
         <Suspense fallback={<p className="text-stone-600">Loading your profile…</p>}>
           <ProfileDetails />
         </Suspense>
+        <LegalLinks className="mt-6 text-stone-600" />
       </main>
     </div>
   );
