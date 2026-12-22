@@ -11,7 +11,7 @@ thread.
 
 - **Dashboard** (`/dashboard`): the page people land on after signing in.
   Everyone picks their own widgets and their order ("Choose widgets"), saved
-  per account in `dashboard_layouts`. To add a widget, add an entry to
+  per farm in `dashboard_layouts`. To add a widget, add an entry to
   `src/lib/dashboard.ts` and its component to
   `src/components/dashboard/widgets.tsx`.
 - **Farm forecast**: two weeks of daily temperature, rain, wind and soil
@@ -53,8 +53,8 @@ thread.
   "Show on map" opens the field map zoomed to that field (`/map?field=<id>`).
 
 - **Sign-in** (`/signup`, `/login`): email and password accounts. Each
-  account gets its own farm, and every page and API call only sees that
-  farm's data. Passwords are hashed with scrypt; sessions are random tokens
+  account starts with one farm and can add more, and every page and API call
+  only sees the data of the farm being shown. Passwords are hashed with scrypt; sessions are random tokens
   in an HttpOnly cookie, stored hashed in the database, good for 30 days.
   Failed sign-ins are rate limited in memory (one server only for now).
 
@@ -91,6 +91,21 @@ thread.
   typed in. Each farm can have photos read 60 times a day. The browser shrinks
   photos before upload, and they are stored in the database
   (`equipment_photos`).
+
+- **Farm profile** (`/profile`, the picture beside Sign out): the owner's name,
+  sign-in email and picture, and the farm's name, type, legal (LLC) name, phone
+  and address. Changing the email asks for the current password. The picture is
+  cropped and shrunk in the browser and kept in the `user_photos` table, so it
+  needs no file storage service.
+
+- **Several farms** (`/profile`): one account can own any number of farms, each
+  with its own fields, records, plans, equipment and workers. The farm being
+  shown is kept on the session (`sessions.farm_id`), so `sessionFarmId()` is all
+  a page or API route needs.
+  Each farm has a type (`src/lib/farmTypes.ts`); menu sections and widgets marked
+  with `farmTypes` only appear on those farms, so a dairy farm doesn't get the
+  planting pages. Dashboards are saved per person and farm.
+  With more than one farm, the header's picture opens a menu to switch.
 
 Not yet: password reset by email, inviting a second person to a farm,
 planting alerts sent by email or text.

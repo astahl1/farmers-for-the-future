@@ -21,5 +21,5 @@ export default function DashboardPage() {
 
 async function DashboardContent() {
   const account = await requireAccount("/dashboard");
-  return <Dashboard initialWidgets={await getDashboardWidgets(account.userId)} />;
+  return <Dashboard key={`${account.farmId} ${account.farmType}`} initialWidgets={await getDashboardWidgets(account)} farmType={account.farmType} />;
 }

@@ -10,7 +10,7 @@ export async function PUT(request: Request) {
   const body = await parseBody(request, dashboardUpdate);
   if ("error" in body) return body.error;
   try {
-    await saveDashboardWidgets(account.userId, body.data.widgets);
+    await saveDashboardWidgets(account, body.data.widgets);
   } catch (e) {
     if (!isMissingTable(e)) throw e;
     return Response.json({ error: "Dashboards can't be saved on this preview. Saving starts once the change is live." }, { status: 503 });
