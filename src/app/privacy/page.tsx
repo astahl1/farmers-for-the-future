@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import LegalPage, { BusinessName, ContactEmail, Section } from "@/components/legal/LegalPage";
+import LegalPage, { ContactEmail, Section } from "@/components/legal/LegalPage";
 import { BRAND } from "@/lib/brand";
+import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -14,7 +15,7 @@ export default function PrivacyPage() {
       title="Privacy policy"
       intro={
         <p>
-          {BRAND.name} is run by <BusinessName /> (&ldquo;we&rdquo;). Your farm records are yours. We use them to run the app for you. We
+          {BRAND.name} is run by {LEGAL.businessName} (&ldquo;we&rdquo;). Your farm records are yours. We use them to run the app for you. We
           don&apos;t sell them, and there are no ads.
         </p>
       }
@@ -135,7 +136,7 @@ export default function PrivacyPage() {
           tell you in the app or by email before it takes effect.
         </p>
         <p>
-          Questions? Write to <BusinessName /> at <ContactEmail />.
+          Questions? Write to {LEGAL.businessName} at <ContactEmail />.
         </p>
       </Section>
     </LegalPage>

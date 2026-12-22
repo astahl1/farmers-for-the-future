@@ -39,11 +39,4 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
-const Blank = ({ children }: { children: ReactNode }) => (
-  <mark className="rounded bg-amber-300 px-1 text-stone-900">[{children}]</mark>
-);
-
-export const BusinessName = () => LEGAL.businessName ?? <Blank>legal business name</Blank>;
-
-export const ContactEmail = () =>
-  LEGAL.contactEmail ? <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a> : <Blank>contact email</Blank>;
+export const ContactEmail = () => <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>;

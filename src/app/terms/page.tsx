@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import LegalPage, { BusinessName, ContactEmail, Section } from "@/components/legal/LegalPage";
+import LegalPage, { ContactEmail, Section } from "@/components/legal/LegalPage";
 import { BRAND } from "@/lib/brand";
+import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -14,7 +15,7 @@ export default function TermsPage() {
       title="Terms of use"
       intro={
         <p>
-          These terms are an agreement between you and <BusinessName /> (&ldquo;we&rdquo;), which runs {BRAND.name}. By creating an account or
+          These terms are an agreement between you and {LEGAL.businessName} (&ldquo;we&rdquo;), which runs {BRAND.name}. By creating an account or
           using the app, you agree to them. If you don&apos;t agree, please don&apos;t use it.
         </p>
       }
@@ -132,7 +133,7 @@ export default function TermsPage() {
 
       <Section title="Contact">
         <p>
-          Write to <BusinessName /> at <ContactEmail />.
+          Write to {LEGAL.businessName} at <ContactEmail />.
         </p>
       </Section>
     </LegalPage>

@@ -147,8 +147,8 @@ in the bar (phones have room for five) and the rest are under "More".
 ## Privacy and terms
 
 `/privacy` and `/terms` are linked at the bottom of the welcome, sign-in and
-profile pages. The business name, contact email and date are in `src/lib/legal.ts`;
-an empty one shows as a highlighted blank. When the app starts collecting
+profile pages. The business name, contact email and date are in `src/lib/legal.ts`.
+When the app starts collecting
 something new or calls another service, update the privacy page and its date.
 
 ## Run it locally
