@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BRAND } from "@/lib/brand";
 import FieldsScene from "../FieldsScene";
-import Logo, { Tagline } from "../Logo";
+import Logo from "../Logo";
 
 export default function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -11,9 +12,7 @@ export default function AuthShell({ title, children }: { title: string; children
         <Link href="/" className="relative inline-block">
           <Logo />
         </Link>
-        <p className="relative mt-14 hidden max-w-md text-4xl leading-tight font-bold text-white lg:block">
-          <Tagline />
-        </p>
+        <p className="relative mt-14 hidden max-w-md text-4xl leading-tight font-bold text-balance text-white lg:block">{BRAND.tagline}</p>
       </div>
       <main className="mx-auto w-full max-w-sm px-5 py-10 lg:self-center">
         <h1 className="mb-6 text-3xl font-bold text-forest">{title}</h1>

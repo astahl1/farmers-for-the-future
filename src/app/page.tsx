@@ -1,6 +1,6 @@
 import Link from "next/link";
 import FieldsScene from "@/components/FieldsScene";
-import Logo, { Tagline } from "@/components/Logo";
+import Logo from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 
 const FEATURES = [
@@ -23,15 +23,22 @@ export default function Home() {
           </Link>
         </header>
         <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 lg:pt-12">
-          <h1 className="text-4xl leading-[1.08] font-bold text-white sm:text-6xl">
-            <Tagline />
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-sage">{BRAND.description}</p>
-          <Link href="/signup" className={`${button} mt-6 bg-wheat text-stone-900 hover:bg-amber-300`}>
-            Create your farm account
-          </Link>
+          <h1 className="max-w-4xl text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl lg:text-6xl">{BRAND.tagline}</h1>
+          <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2">
+            <div>
+              <p className="max-w-xl text-lg text-white">{BRAND.description}</p>
+              <Link href="/signup" className={`${button} mt-6 bg-wheat text-stone-900 hover:bg-amber-300`}>
+                Create your farm account
+              </Link>
+            </div>
+            <div className="max-w-xl space-y-4 text-sage">
+              {BRAND.more.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
         </div>
-        <FieldsScene className="mt-4 h-72 w-full sm:-mt-[4vw] sm:aspect-[3/1] sm:h-auto" />
+        <FieldsScene className="mt-6 h-72 w-full sm:aspect-[3/1] sm:h-auto" />
       </div>
 
       <main className="bg-stone-50">
