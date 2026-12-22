@@ -148,12 +148,12 @@ export function demoForecast(start: string): Forecast {
 const cache = new Map<string, { at: number; value: Promise<Forecast> }>();
 const TTL_MS = 60 * 60 * 1000;
 
-/** The forecast for a point, kept for an hour. Farms within about 3 miles share one request. */
+/** The forecast for a point, kept for an hour. Points within about half a mile share one request, so the ZIP code shown with it holds. */
 export function forecastFor(lat: number, lon: number): Promise<Forecast> {
   const date = today();
   if (process.env.WEATHER_DEMO_DATA === "1") return Promise.resolve(demoForecast(date));
-  const qLat = Math.round(lat * 20) / 20;
-  const qLon = Math.round(lon * 20) / 20;
+  const qLat = Math.round(lat * 100) / 100;
+  const qLon = Math.round(lon * 100) / 100;
   for (const [k, v] of cache) if (Date.now() - v.at >= TTL_MS) cache.delete(k);
   // The date is part of the key so a new day never starts with yesterday's forecast.
   const key = `${date},${qLat},${qLon}`;

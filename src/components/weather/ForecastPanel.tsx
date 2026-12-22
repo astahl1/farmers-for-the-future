@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { dayName } from "@/lib/planting/rules";
 import { conditionFor, type ConditionIcon, type Forecast, type ForecastDay } from "@/lib/weather/forecast";
+import type { ForecastPlace } from "@/lib/weather/place";
+import { send } from "../records/format";
 import { useGet } from "../useGet";
 
 const deg = (n: number | null) => (n == null ? "—" : `${n}°`);
@@ -45,7 +47,7 @@ const SHAPES: Record<ConditionIcon, ReactNode> = {
   ),
 };
 
-function Condition({ code, big }: { code: number | null; big?: boolean }) {
+function Condition({ code }: { code: number | null }) {
   const c = conditionFor(code);
   if (!c) return <span>—</span>;
   return (
@@ -53,7 +55,7 @@ function Condition({ code, big }: { code: number | null; big?: boolean }) {
       viewBox="0 0 24 24"
       role="img"
       aria-label={c.label}
-      className={big ? "h-14 w-14" : "mx-auto h-7 w-7"}
+      className="mx-auto h-6 w-6"
       fill="none"
       strokeWidth="1.5"
       strokeLinecap="round"
@@ -65,75 +67,146 @@ function Condition({ code, big }: { code: number | null; big?: boolean }) {
   );
 }
 
-/** Today's weather and the two-week outlook for the farm. */
+/** The two-week outlook for the farm, one column a day, and the place it is for. */
 export default function ForecastPanel() {
-  const { data, error } = useGet<{ forecast: Forecast | null }>("/api/forecast");
+  const { data, error, reload } = useGet<{ forecast: Forecast | null; place: ForecastPlace }>("/api/forecast");
   if (error && !data) return <p className="text-sm text-red-800">{error}</p>;
   if (!data) return <p className="text-sm text-stone-600">Loading the forecast…</p>;
-  if (!data.forecast)
-    return (
-      <p className="text-sm text-stone-600">
-        <Link href="/map" className="font-semibold text-green-900 underline">
-          Add a field on the map
-        </Link>{" "}
-        to get the forecast for your farm.
-      </p>
-    );
-  const { days, demo, source } = data.forecast;
+  const { forecast, place } = data;
   return (
-    <div className="space-y-4">
-      {demo && (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
-          Sample weather, not a real forecast. Don&apos;t plan from it.
-        </p>
-      )}
-      <Today day={days[0]} />
-      <Outlook days={days} />
-      <p className="text-xs text-stone-500">
-        Snow is counted as melted water. Wind is the day&apos;s strongest, with gusts below it. Soil is the daily average at about 2 inches. Days further
-        out are less certain.{demo ? "" : ` Forecast from ${source}.`}
-      </p>
-    </div>
-  );
-}
-
-function Today({ day: d }: { day: ForecastDay }) {
-  const facts = [
-    ["Rain / snow", d.rainIn == null ? "—" : `${d.rainIn.toFixed(2)}″`, d.rainChance == null ? "" : `${d.rainChance}% chance`],
-    ["Wind", d.windMph == null ? "—" : `${d.windMph} mph`, d.gustMph == null ? "" : `gusts to ${d.gustMph}`],
-    ["Soil", d.soilF == null ? "—" : `${d.soilF}°F`, "at 2 inches"],
-  ];
-  return (
-    <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
-      <div className="flex items-center gap-3">
-        <Condition code={d.code} big />
-        <div>
-          <p className="text-sm text-stone-600">Today, {conditionFor(d.code)?.label.toLowerCase() ?? "conditions unknown"}</p>
-          <p className="text-2xl font-bold">
-            {deg(d.highF)} <span className="font-normal text-stone-500">/ {deg(d.lowF)}</span>
+    <div className="space-y-2">
+      <PlaceLine place={place} hasForecast={!!forecast} onSaved={reload}>
+        {forecast?.demo && (
+          <span className="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-900">
+            Sample weather, not a real forecast
+          </span>
+        )}
+      </PlaceLine>
+      {error && <p className="text-sm text-red-800">{error}</p>}
+      {forecast && (
+        <>
+          <Outlook days={forecast.days} />
+          <p className="text-xs text-stone-500">
+            Snow counts as melted water. Soil is at about 2 inches. Later days are less certain.
+            {forecast.demo ? "" : ` From ${forecast.source}.`}
           </p>
-        </div>
-      </div>
-      <dl className="flex flex-wrap gap-x-10 gap-y-3">
-        {facts.map(([label, value, note]) => (
-          <div key={label}>
-            <dt className="text-sm text-stone-600">{label}</dt>
-            <dd className="text-lg font-semibold">{value}</dd>
-            <dd className="text-xs text-stone-600">{note}</dd>
-          </div>
-        ))}
-      </dl>
+        </>
+      )}
     </div>
   );
 }
 
-const rowHead = "sticky left-0 z-10 bg-white py-2 pr-3 text-left font-medium text-stone-600";
+const linkButton = "min-h-9 font-semibold text-green-900 underline disabled:opacity-50";
+
+/** Says where the forecast is for, and lets people change the ZIP code. */
+function PlaceLine(props: { place: ForecastPlace; hasForecast: boolean; onSaved: () => void; children: ReactNode }) {
+  const { place, hasForecast, onSaved, children } = props;
+  const [editing, setEditing] = useState(false);
+  const [zip, setZip] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function open() {
+    setZip(place.zip ?? place.unusedZip ?? "");
+    setError(null);
+    setEditing(true);
+  }
+
+  async function save(next: string | null) {
+    setSaving(true);
+    setError(null);
+    try {
+      await send("/api/forecast/zip", "PUT", { zip: next });
+      setEditing(false);
+      onSaved();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (editing)
+    return (
+      <form
+        className="text-sm"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save(zip);
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <label className="flex items-center gap-2 font-semibold">
+            Weather ZIP code
+            <input
+              value={zip}
+              onChange={(e) => setZip(e.target.value)}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={5}
+              autoFocus
+              disabled={saving}
+              className="min-h-9 w-20 rounded-md border border-stone-300 bg-white px-2 text-base font-normal"
+            />
+          </label>
+          <button type="submit" disabled={saving} className="min-h-9 rounded-md bg-green-800 px-3 font-semibold text-white disabled:opacity-50">
+            {saving ? "Saving…" : "Save"}
+          </button>
+          <button type="button" disabled={saving} className={linkButton} onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+          {place.profileZip && place.from !== "profile" && (
+            <button type="button" disabled={saving} className={linkButton} onClick={() => save(null)}>
+              Use {place.profileZip} from your profile
+            </button>
+          )}
+        </div>
+        {error && (
+          <p role="alert" className="mt-1 text-red-800">
+            {error}
+          </p>
+        )}
+      </form>
+    );
+
+  const zipCode = <span className="font-semibold text-stone-900">{place.zip}</span>;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
+      <span>
+        {!hasForecast ? (
+          <>
+            {place.unusedZip ? `We couldn't look up ZIP code ${place.unusedZip}. ` : ""}
+            Enter a ZIP code or{" "}
+            <Link href="/map" className="font-semibold text-green-900 underline">
+              add a field on the map
+            </Link>{" "}
+            to get your forecast.
+          </>
+        ) : place.from === "fields" ? (
+          <>
+            {place.unusedZip ? `We couldn't look up ZIP code ${place.unusedZip}, so this is for ` : "For "}
+            {place.zip ? <>ZIP code {zipCode}, where your fields are</> : "the middle of your fields"}
+          </>
+        ) : (
+          <>For ZIP code {zipCode}</>
+        )}
+      </span>
+      <button type="button" className={linkButton} onClick={open}>
+        {place.from === "fields" ? "Set ZIP code" : "Change"}
+      </button>
+      {children}
+    </div>
+  );
+}
+
+const rowHead = "sticky left-0 z-10 bg-white py-1 pr-3 text-left font-medium whitespace-nowrap text-stone-600";
+const todayCell = "bg-stone-100";
 
 function Outlook({ days }: { days: ForecastDay[] }) {
   return (
     // Focusable so the later days can be reached from the keyboard.
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Next ${days.length} days`}>
-      <table className="w-full min-w-[58rem] text-center text-sm">
+      <table className="w-full min-w-[56rem] text-center text-xs">
         <thead>
           <tr>
             <th scope="col" className={rowHead}>
@@ -142,23 +215,22 @@ function Outlook({ days }: { days: ForecastDay[] }) {
             {days.map((d, i) => {
               const [weekday, date] = dayName(d.date).split(", ");
               return (
-                <th key={d.date} scope="col" className="px-1 py-2 font-semibold">
+                <th key={d.date} scope="col" className={`px-1 py-1 font-semibold ${i === 0 ? `rounded-t-md ${todayCell}` : ""}`}>
                   {i === 0 ? "Today" : weekday}
-                  <span className="block text-xs font-normal text-stone-500">{date}</span>
+                  <span className="block font-normal text-stone-500">{date}</span>
                 </th>
               );
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-100">
+        <tbody>
           <Row label="Sky" days={days} cell={(d) => <Condition code={d.code} />} />
           <Row
             label="High / low"
             days={days}
             cell={(d) => (
               <>
-                <span className="font-semibold">{deg(d.highF)}</span>
-                <span className="block text-stone-500">{deg(d.lowF)}</span>
+                <span className="font-semibold">{deg(d.highF)}</span> <span className="text-stone-500">{deg(d.lowF)}</span>
               </>
             )}
           />
@@ -168,17 +240,16 @@ function Outlook({ days }: { days: ForecastDay[] }) {
             cell={(d) => (
               <span className={d.rainIn ? "font-semibold text-sky-800" : "text-stone-500"}>
                 {d.rainIn == null ? "—" : d.rainIn > 0 ? `${d.rainIn.toFixed(2)}″` : "0″"}
-                {d.rainChance != null && <span className="block text-xs font-normal">{d.rainChance}%</span>}
               </span>
             )}
           />
+          <Row label="Chance" days={days} cell={(d) => (d.rainChance == null ? "—" : `${d.rainChance}%`)} />
           <Row
-            label="Wind, mph"
+            label="Wind / gusts, mph"
             days={days}
             cell={(d) => (
               <>
-                {d.windMph ?? "—"}
-                {d.gustMph != null && <span className="block text-xs text-stone-500">{d.gustMph}</span>}
+                {d.windMph ?? "—"} <span className="text-stone-500">/ {d.gustMph ?? "—"}</span>
               </>
             )}
           />
@@ -191,12 +262,12 @@ function Outlook({ days }: { days: ForecastDay[] }) {
 
 function Row({ label, days, cell }: { label: string; days: ForecastDay[]; cell: (d: ForecastDay) => ReactNode }) {
   return (
-    <tr>
+    <tr className="border-t border-stone-100">
       <th scope="row" className={rowHead}>
         {label}
       </th>
-      {days.map((d) => (
-        <td key={d.date} className="px-1 py-2">
+      {days.map((d, i) => (
+        <td key={d.date} className={`px-1 py-1 whitespace-nowrap ${i === 0 ? todayCell : ""}`}>
           {cell(d)}
         </td>
       ))}

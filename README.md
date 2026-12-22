@@ -15,9 +15,11 @@ thread.
   `src/lib/dashboard.ts` and its component to
   `src/components/dashboard/widgets.tsx`.
 - **Farm forecast**: two weeks of daily temperature, rain, wind and soil
-  temperature from Open-Meteo for the middle of the farm's fields, on the
+  temperature from Open-Meteo for the ZIP code in the farm's profile, or one
+  chosen on the widget, or else the middle of the farm's fields, on the
   dashboard and the planting page. Other pages can read it from
-  `GET /api/forecast` or reuse `src/components/weather/ForecastPanel.tsx`.
+  `GET /api/forecast`, which also says which place it is for (ZIP codes are
+  located with the Census Bureau, `src/lib/weather/zip.ts`), or reuse `src/components/weather/ForecastPanel.tsx`.
 - **Property** (`/map`): trace field boundaries on aerial photos (New York's
   6-12 inch orthoimagery up close, USDA NAIP elsewhere), with the acreage shown
   live while tracing; name and save them, zoom to and delete fields. Saved acres

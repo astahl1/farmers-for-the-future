@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { send } from "./records/format";
 
 // Requests on their way, so widgets that need the same data share one.
@@ -14,8 +14,9 @@ function getOnce<T>(url: string): Promise<T> {
   return request;
 }
 
-/** Loads JSON from the app's API. It loads again whenever the page is shown again. */
-export function useGet<T>(url: string): { data: T | null; error: string | null } {
+/** Loads JSON from the app's API. It loads again whenever the page is shown again, or on `reload`. */
+export function useGet<T>(url: string): { data: T | null; error: string | null; reload: () => void } {
+  const [loads, setLoads] = useState(0);
   const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null });
   useEffect(() => {
     let stale = false;
@@ -26,6 +27,7 @@ export function useGet<T>(url: string): { data: T | null; error: string | null }
     return () => {
       stale = true;
     };
-  }, [url]);
-  return state;
+  }, [url, loads]);
+  const reload = useCallback(() => setLoads((n) => n + 1), []);
+  return { ...state, reload };
 }
