@@ -18,7 +18,7 @@ thread.
   temperature from Open-Meteo for the middle of the farm's fields, on the
   dashboard and the planting page. Other pages can read it from
   `GET /api/forecast` or reuse `src/components/weather/ForecastPanel.tsx`.
-- **Field map** (`/map`): trace field boundaries on aerial photos (New York's
+- **Property** (`/map`): trace field boundaries on aerial photos (New York's
   6-12 inch orthoimagery up close, USDA NAIP elsewhere), with the acreage shown
   live while tracing; name and save them, zoom to and delete fields. Saved acres
   are computed with PostGIS (geodesic area) and self-intersecting drawings are
@@ -48,9 +48,9 @@ thread.
 - **Profit calculator** (`src/lib/profit.ts`): cost per acre by category,
   revenue, profit, break-even price and yield, with tests.
 
-- **Farm finances** (`/farm`): every field for a crop year ranked by profit per
+- **Finances** (`/farm`): every field for a crop year ranked by profit per
   acre, farm totals, results by crop, and costs per planted acre by category.
-  "Show on map" opens the field map zoomed to that field (`/map?field=<id>`).
+  "Show on map" opens the property map zoomed to that field (`/map?field=<id>`).
 
 - **Sign-in** (`/signup`, `/login`): email and password accounts. Each
   account starts with one farm and can add more, and every page and API call

@@ -74,7 +74,7 @@ function TotalsWidget() {
           <p className="mb-3 text-sm text-stone-600">{s.year} crop year</p>
           <FarmTotals totals={s.totals} />
           <TotalsNote summary={s} />
-          <More href="/farm">See farm finances</More>
+          <More href="/farm">See finances</More>
         </>
       )}
     </WithSummary>
