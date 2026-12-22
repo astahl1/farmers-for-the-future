@@ -5,7 +5,15 @@ export const BRAND = {
   /** Also what search results show. */
   description:
     "From crop planning and field management to finances, resource planning, and employee task management, Grow Forward Farming brings every aspect of your farming operation together in one platform.",
-  /** Under the tagline on the welcome page. */
-  detail:
-    "Maintain complete visibility and control over your farming operations while reducing the time spent on manual paperwork, disconnected systems, and administrative tasks. Spend less time managing the business of farming and more time doing what you do best: farming.",
+  /** Bullets under the tagline on the welcome page. `emphasis` ends the bullet and stands out. */
+  benefits: [
+    {
+      text: "Maintain complete visibility and control over your farming operations while reducing the time spent on manual paperwork, disconnected systems, and administrative tasks.",
+      emphasis: "",
+    },
+    {
+      text: "Spend less time managing the business of farming and more time doing what you do best:",
+      emphasis: "farming.",
+    },
+  ],
 } as const;
