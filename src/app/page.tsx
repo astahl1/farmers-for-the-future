@@ -10,39 +10,32 @@ const FEATURES = [
   { title: "Keep the work moving", text: "List the jobs, set what comes first, and assign them to the people on your farm." },
 ];
 
-const button = "inline-flex min-h-12 items-center rounded-lg px-6 font-semibold";
+const button = "inline-flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 font-semibold whitespace-nowrap";
 
 export default function Home() {
   return (
     <>
       <div className="relative overflow-hidden bg-forest">
-        {/* Phones show the photo below the text; wide screens put it behind, darkened on the text's side. */}
-        <div className="absolute inset-x-0 bottom-0 h-88 lg:h-full">
-          <HarvestPhoto sizes="(width < 64rem) 160vw, 100vw" className="object-[78%_100%] lg:object-[50%_60%]" />
-          <div className="absolute inset-0 bg-linear-to-b from-forest to-transparent to-45% lg:bg-linear-to-r lg:from-forest lg:via-forest/85 lg:via-45% lg:to-transparent lg:to-75%" />
+        {/* The photo fills the lower part and fades into the green behind the text. */}
+        <div className="absolute inset-x-0 bottom-0 h-88 sm:h-[34rem] lg:h-[44rem]">
+          <HarvestPhoto sizes="(width < 40rem) 160vw, 100vw" className="object-[78%_100%] sm:object-[50%_30%]" />
+          <div className="absolute inset-0 bg-linear-to-b from-forest to-transparent to-45% sm:via-forest/75 sm:via-35% sm:to-62%" />
         </div>
-        <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <header className="relative mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Logo />
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center rounded-lg border border-white/50 bg-forest/70 px-4 font-semibold text-white hover:bg-forest"
-          >
-            Sign in
-          </Link>
-        </header>
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-8 pb-80 sm:px-6 lg:pt-12 lg:pb-20">
-          <div className="max-w-xl">
-            <h1 className="text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl">{BRAND.tagline}</h1>
-            <p className="mt-6 text-lg text-white">{BRAND.description}</p>
-            <Link href="/signup" className={`${button} mt-6 bg-wheat text-stone-900 hover:bg-amber-300`}>
+          <div className="flex w-full gap-3 sm:w-auto">
+            <Link href="/signup" className={`${button} bg-wheat text-stone-900 hover:bg-amber-300`}>
               Create your farm account
             </Link>
-            <div className="mt-8 space-y-4 text-white/90">
-              {BRAND.more.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            <Link href="/login" className={`${button} border border-white/50 text-white hover:bg-white/10`}>
+              Sign in
+            </Link>
           </div>
+        </header>
+        <div className="relative mx-auto w-full max-w-5xl px-4 pt-8 pb-80 text-center sm:px-6 sm:pb-96 lg:pt-12 lg:pb-[26rem]">
+          <h1 className="text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl lg:text-6xl">{BRAND.tagline}</h1>
+          <p className="mx-auto mt-6 max-w-4xl text-xl text-balance text-white sm:text-2xl">{BRAND.description}</p>
+          <p className="mx-auto mt-5 max-w-3xl text-lg text-pretty text-white/90">{BRAND.detail}</p>
         </div>
       </div>
 
