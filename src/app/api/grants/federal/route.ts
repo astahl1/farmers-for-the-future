@@ -3,7 +3,7 @@ import { sessionFarmId } from "@/lib/auth/session";
 import { federalGrants, GrantsGovError } from "@/lib/grants/federal";
 import { newYorkToday } from "@/lib/grants/programs";
 
-/** GET /api/grants/federal — open agriculture grants from Grants.gov. */
+/** GET /api/grants/federal — open USDA grants from Grants.gov. */
 export async function GET() {
   if (!(await sessionFarmId())) return unauthorized();
   try {
