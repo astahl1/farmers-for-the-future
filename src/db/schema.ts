@@ -114,6 +114,8 @@ export const farms = pgTable("farms", {
   county: text("county"),
   state: text("state"),
   zip: text("zip"),
+  /** The ZIP code to show weather for, when it isn't the address's. */
+  weatherZip: text("weather_zip"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("farms_owner_idx").on(t.ownerId)]);
 
