@@ -68,7 +68,7 @@ export const COMMODITIES = [
   { id: "milk", label: "Milk", unit: "cwt", kind: "milk", group: "animals", note: "Average minimum for the month, before your premiums and deductions" },
   { id: "steers", label: "Beef steers", unit: "cwt", kind: "cattle", group: "animals", note: "Finished, Choice grade, live weight" },
   { id: "cull-cows", label: "Cull dairy cows", unit: "cwt", kind: "cattle", group: "animals", note: "Boner grade, live weight" },
-  { id: "hogs", label: "Hogs", unit: "cwt", kind: "hogs", group: "animals", note: "Barrows and gilts, live weight" },
+  { id: "hogs", label: "Hogs", unit: "cwt", kind: "hogs", group: "animals", note: "Barrows and gilts, 240 to 350 lb, live weight" },
   { id: "lambs", label: "Lambs", unit: "cwt", kind: "sheep", group: "animals", note: "Choice grade, 80 to 110 lb, live weight" },
   { id: "goats", label: "Goats", unit: "head", kind: "sheep", group: "animals", note: "Kids, top grade, 60 to 80 lb" },
   { id: "eggs", label: "Eggs", unit: "dozen", kind: "eggs", group: "animals", note: "Large white from caged hens. What stores pay, not farms" },

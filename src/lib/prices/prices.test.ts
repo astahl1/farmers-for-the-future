@@ -82,8 +82,8 @@ describe("USDA animal auctions", () => {
     expect(read(2011, rows)).toEqual([["steers", 193, 185, 199], ["cull-cows", 108.21, 103.21, 113.21]]);
   });
 
-  it("reads hogs, and lambs and kids of one weight range", () => {
-    expect(read(3633, [animal("Barrows & Gilts", "U.S. 1-2", 27, 288, 64), animal("Barrows & Gilts", "U.S. 1-2", 3, 285, 85, { lot_desc: "Heritage Breeds" }), animal("Sows", "U.S. 1-2", 10, 610, 51)])).toEqual([["hogs", 64, 59, 69]]);
+  it("reads hogs, lambs and kids of one weight range each", () => {
+    expect(read(3633, [animal("Barrows & Gilts", "U.S. 1-2", 27, 288, 64), animal("Barrows & Gilts", "U.S. 1-2", 3, 285, 85, { lot_desc: "Heritage Breeds" }), animal("Barrows & Gilts", "U.S. 1", 17, 131, 61), animal("Sows", "U.S. 1-2", 10, 610, 51)])).toEqual([["hogs", 64, 59, 69]]);
     const unit = { price_unit: "Per Unit" };
     const rows = [
       animal("Wooled & Shorn", "Choice 1-3", 75, 95, 350), animal("Hair Breeds", "Choice 1-3", 25, 83, 358), animal("Wooled & Shorn", "Choice 1-3", 58, 66, 411), animal("Ewes", "Good 2-3", 49, 95, 190),
