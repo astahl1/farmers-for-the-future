@@ -46,9 +46,9 @@ function amount(r: Row, ...names: string[]): number | null {
   return null;
 }
 
-/** The day a row is for, YYYY-MM-DD. */
+/** The day a row is for, YYYY-MM-DD: the last one when the report covers a week, so it doesn't look a week old when it comes out. */
 function dayOf(r: Row): string | null {
-  for (const name of ["reportdate", "reportbegindate", "reportenddate"]) {
+  for (const name of ["reportenddate", "reportdate", "reportbegindate"]) {
     const m = text(r, name).match(/^(\d{2})\/(\d{2})\/(\d{4})/);
     if (m) return `${m[3]}-${m[1]}-${m[2]}`;
   }

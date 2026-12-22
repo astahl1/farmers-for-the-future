@@ -32,6 +32,11 @@ describe("USDA grain bids", () => {
     expect(quotes[0]).toMatchObject({ date: "2027-01-04", average: 4, change: 1 });
   });
 
+  it("dates a report that covers a week by its last day", () => {
+    const week = grain({ report_date: "12/14/2026", report_begin_date: "12/14/2026", report_end_date: "12/19/2026" });
+    expect(quotesFromUsda({ results: [week] }, ohio)[0].date).toBe("2026-12-19");
+  });
+
   it("fails loudly when the answer changes shape, but not when it is empty", () => {
     expect(() => quotesFromUsda({ message: "no" }, ohio)).toThrow(PriceError);
     expect(() => quotesFromUsda({ results: [grain({ avg_price: undefined })] }, ohio)).toThrow(PriceError);
