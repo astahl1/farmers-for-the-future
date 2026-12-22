@@ -1,14 +1,17 @@
 import Link from "next/link";
 import FarmPhoto from "@/components/FarmPhoto";
 import LegalLinks from "@/components/legal/LegalLinks";
+import { Icon, ICONS } from "@/components/icons";
 import Logo from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 
 const FEATURES = [
-  { title: "Map every field", text: "Look up land by tax map ID or trace it on aerial photos. Acres and wet spots are worked out for you." },
-  { title: "See what each acre earns", text: "Log seed, fertilizer, spray and hours. Get profit per acre and break-even for each field." },
-  { title: "Plant at the right time", text: "Soil temperature and the forecast for each field, checked against the crop you plan to plant." },
-  { title: "Keep the work moving", text: "List the jobs, set what comes first, and assign them to the people on your farm." },
+  { icon: ICONS.property, title: "Map every field", text: "Look up land by tax map ID or trace it on aerial photos. Acres and wet spots are worked out for you." },
+  { icon: ICONS.finances, title: "See what each acre earns", text: "Log seed, fertilizer, spray and hours. Get profit per acre and break-even for each field." },
+  { icon: ICONS.planting, title: "Plant at the right time", text: "Soil temperature and the forecast for each field, checked against the crop you plan to plant." },
+  { icon: ICONS.workforce, title: "Keep the work moving", text: "List the jobs, set what comes first, and assign them to the people on your farm." },
+  { icon: ICONS.crops, title: "Plan every crop", text: "Set the crop, seed, sprays and dates for each field, and see what it should cost before you plant." },
+  { icon: ICONS.grants, title: "Find grants for your farm", text: "Grants and cost share for New York field-crop farms, nearest deadline first, plus open USDA listings." },
 ];
 
 const button = "inline-flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 font-semibold whitespace-nowrap";
@@ -50,11 +53,13 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
           {/* Sized to stay on one line from lg up. */}
           <p className="text-center text-2xl font-bold text-balance text-forest lg:text-[min(2vw,1.4rem)] lg:whitespace-nowrap">{BRAND.platform}</p>
-          <p className="mt-3 text-center text-xl text-balance text-stone-700">{BRAND.covers}</p>
           <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-16">
             {FEATURES.map((f) => (
               <li key={f.title}>
-                <h2 className="text-2xl font-bold text-forest">{f.title}</h2>
+                <h2 className="flex items-center gap-3 text-2xl font-bold text-forest">
+                  <Icon d={f.icon} className="h-8 w-8" />
+                  {f.title}
+                </h2>
                 <p className="mt-2 max-w-md text-stone-700">{f.text}</p>
               </li>
             ))}
