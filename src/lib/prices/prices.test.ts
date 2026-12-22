@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { summarizeFarm, type FieldYear } from "@/lib/farmSummary";
 import { breakEvenFor, isOld, PRICED_CROPS, SOURCES } from "./prices";
-import { PriceError, quotesFromUsda } from "./usda";
+import { cleanKey, cropPrices, PriceError, quotesFromUsda } from "./usda";
 
 const [ohio, , hayAuction] = SOURCES;
 const grain = (over: object = {}) => ({
@@ -66,6 +66,44 @@ describe("break-even", () => {
   it("says nothing without costs or in another unit", () => {
     expect(breakEvenFor(corn, summarizeFarm(2026, [field("a", 10, { yieldPerAcre: 100 }, null)]))).toBeNull();
     expect(breakEvenFor(corn, summarizeFarm(2026, [field("a", 10, { yieldPerAcre: 4, yieldUnit: "ton" })]))).toBeNull();
+  });
+});
+
+describe("asking USDA", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+  const answerWith = (answer: (url: string) => Response | Promise<Response>) => {
+    vi.stubEnv("USDA_MARKET_NEWS_API_KEY", "abc");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetch = vi.fn(async (url: string, init?: RequestInit) => (void init, answer(url)));
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  };
+
+  it("cleans up a pasted key", () => {
+    expect(cleanKey(' "abc+/=":\n')).toBe("abc+/=");
+    expect(cleanKey(undefined)).toBe("");
+  });
+
+  it("tells a refused key from USDA being down", async () => {
+    answerWith(() => new Response("User is not found", { status: 401 }));
+    expect((await cropPrices()).failed.map((f) => f.reason)).toEqual(["key", "key", "key"]);
+    answerWith(() => new Response("", { status: 503 }));
+    expect((await cropPrices()).failed[0]).toEqual({ id: 2851, reason: "unavailable", detail: "error 503" });
+    answerWith(() => Promise.reject(new TypeError("fetch failed")));
+    expect((await cropPrices()).failed[0].reason).toBe("unavailable");
+  });
+
+  it("falls back to the whole report when the section has another name", async () => {
+    const all = (r: object) => Response.json([{ reportSection: "Report Header", results: [{ report_date: "12/21/2026" }] }, { reportSection: "Report Details", results: [r] }]);
+    const fetch = answerWith((url) => (url.includes("allSections") ? all(url.includes("1716") ? hay() : grain()) : new Response("", { status: 404 })));
+    const { quotes, failed } = await cropPrices();
+    expect(failed).toEqual([]);
+    expect(quotes.map((q) => q.crop)).toEqual(["corn", "corn", "grass-hay"]);
+    expect(new Headers(fetch.mock.calls[0][1]?.headers).get("authorization")).toBe(`Basic ${btoa("abc:")}`);
   });
 });
 

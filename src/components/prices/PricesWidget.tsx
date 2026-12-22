@@ -2,7 +2,7 @@
 
 import type { FarmSummary } from "@/lib/farmSummary";
 import { shortDate } from "@/lib/herd";
-import { breakEvenFor, isOld, PRICED_CROPS, SOURCES, type BreakEven, type CropPrices, type PriceUnit, type Quote } from "@/lib/prices/prices";
+import { breakEvenFor, isOld, PRICED_CROPS, SOURCES, type BreakEven, type CropPrices, type FailedReport, type FailReason, type PriceUnit, type Quote } from "@/lib/prices/prices";
 import { usd } from "../records/format";
 import { useGet } from "../useGet";
 
@@ -15,17 +15,14 @@ export default function PricesWidget() {
   const farm = useGet<{ summary: FarmSummary }>("/api/farm/summary").data?.summary;
   if (!data) return <p className={`text-sm ${error ? "text-red-800" : "text-stone-600"}`}>{error ?? "Loading prices…"}</p>;
   if (!data.configured) return <p className="text-sm text-stone-600">Crop prices aren&apos;t connected yet. They will show here once the site has its USDA key.</p>;
-  const failed = SOURCES.filter((s) => data.failed.includes(s.id));
   const crops = PRICED_CROPS.map((crop) => ({ crop, quotes: data.quotes.filter((q) => q.crop === crop.id) })).filter((c) => c.quotes.length > 0);
   return (
     <>
       {data.demo && <p className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">Sample prices, not real ones.</p>}
-      {failed.length > 0 && (
-        <p className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Couldn&apos;t load {failed.map((s) => s.report).join(" or ")} from USDA. Try again in a few minutes.
-        </p>
-      )}
-      {crops.length === 0 && failed.length === 0 && <p className="text-sm text-stone-600">USDA has no recent prices for these crops.</p>}
+      {(["key", "unavailable", "unreadable"] as const).map((reason) => (
+        <Failed key={reason} reason={reason} reports={data.failed.filter((f) => f.reason === reason)} />
+      ))}
+      {crops.length === 0 && data.failed.length === 0 && <p className="text-sm text-stone-600">USDA has no recent prices for these crops.</p>}
       <ul className="divide-y divide-stone-200">
         {crops.map(({ crop, quotes }) => {
           const even = farm ? breakEvenFor(crop, farm) : null;
@@ -59,6 +56,23 @@ export default function PricesWidget() {
         .
       </p>
     </>
+  );
+}
+
+const WHY: Record<FailReason, string> = {
+  key: "USDA didn't accept this site's key. Check that it is the My Market News key, copied in full.",
+  unavailable: "USDA's price service isn't answering right now. Try again in a few minutes.",
+  unreadable: "USDA answered, but the app couldn't read the prices. This needs a fix on our side.",
+};
+
+function Failed({ reason, reports }: { reason: FailReason; reports: FailedReport[] }) {
+  if (reports.length === 0) return null;
+  const name = (id: number) => SOURCES.find((s) => s.id === id)!.report;
+  return (
+    <div className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <p className="font-semibold">{WHY[reason]}</p>
+      <p>Not loaded: {reports.map((f) => `${name(f.id)} (${f.detail})`).join(", ")}.</p>
+    </div>
   );
 }
 

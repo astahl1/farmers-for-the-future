@@ -56,8 +56,18 @@ export interface CropPrices {
   /** Today in New York, YYYY-MM-DD. */
   today: string;
   quotes: Quote[];
-  /** Reports that couldn't be loaded. */
-  failed: number[];
+  /** Reports that couldn't be loaded, and why. */
+  failed: FailedReport[];
+}
+
+/** USDA refused the site's key, didn't answer properly, or sent something the app can't read. */
+export type FailReason = "key" | "unavailable" | "unreadable";
+
+export interface FailedReport {
+  id: number;
+  reason: FailReason;
+  /** What USDA answered, for whoever looks into it. Never holds the key. */
+  detail: string;
 }
 
 /** Days after which a report is too old to pass for today's price; allows for weekends and a holiday. */
