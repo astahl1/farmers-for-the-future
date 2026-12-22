@@ -17,8 +17,8 @@ export default function Home() {
     <>
       <div className="relative overflow-hidden bg-forest">
         {/* The photo fills the lower part and fades into the green behind the text. */}
-        <div className="absolute inset-x-0 bottom-0 h-[68vw] lg:h-[max(44rem,46vw)]">
-          <FarmPhoto sizes="(width < 64rem) 135vw, 100vw" className="object-[57%_15%]" />
+        <div className="absolute inset-x-0 bottom-0 h-[68vw] lg:h-[max(44rem,50vw)]">
+          <FarmPhoto sizes="(width < 64rem) 135vw, 100vw" className="object-[57%_60%]" />
           <div className="absolute inset-0 bg-linear-to-b from-forest via-forest/65 via-16% to-transparent to-34%" />
         </div>
         <header className="relative mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -32,7 +32,7 @@ export default function Home() {
             </Link>
           </div>
         </header>
-        <div className="relative mx-auto w-full max-w-5xl px-4 pt-8 pb-[56vw] text-center sm:px-6 lg:pt-12 lg:pb-[max(36rem,38vw)]">
+        <div className="relative mx-auto w-full max-w-5xl px-4 pt-8 pb-[56vw] text-center sm:px-6 lg:pt-12 lg:pb-[max(36rem,42vw)]">
           <h1 className="text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl lg:text-6xl">{BRAND.tagline}</h1>
           <ul className="mx-auto mt-8 max-w-4xl list-disc space-y-4 pl-6 text-left text-xl text-white marker:text-wheat sm:text-2xl">
             {BRAND.benefits.map((b) => (
