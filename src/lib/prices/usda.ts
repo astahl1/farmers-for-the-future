@@ -66,7 +66,7 @@ function grainBid(r: Row): Bid | null {
 
 /** Good-grade hay by the ton. One grade only, so a sale with more top hay in it doesn't look like a price rise. */
 function hayBid(r: Row): Bid | null {
-  if (r.commodity.toLowerCase() !== "hay" || r.average_Price == null || !/ton/i.test(r.price_unit) || r.quality !== "Good") return null;
+  if (r.commodity.toLowerCase() !== "hay" || r.average_Price == null || !/ton/i.test(r.price_unit) || r.quality !== "Good" || r.conventional === "Organic") return null;
   const crop = /alfalfa/i.test(r.class) ? "alfalfa-hay" : /grass|timothy/i.test(r.class) ? "grass-hay" : null;
   if (!crop) return null;
   return { crop, date: isoFromUs(r.report_date), average: r.average_Price, low: r.price_Min ?? r.average_Price, high: r.price_Max ?? r.average_Price, weight: r.current_Quantity ?? 1 };

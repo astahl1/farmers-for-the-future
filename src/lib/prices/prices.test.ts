@@ -38,6 +38,13 @@ describe("USDA grain bids", () => {
 });
 
 describe("USDA hay auction", () => {
+  it("matches the averages worked out by hand from the December 21, 2026 report", () => {
+    const sold = [["Grass", 102.61, 273.41], ["Grass", 2.07, 260], ["Orchard Grass", 39.13, 307.8], ["Alfalfa", 23.98, 320.43], ["Alfalfa", 6.15, 257.15], ["Alfalfa/Grass Mix", 5, 300], ["Alfalfa/Orchard Mix", 22.07, 296.21], ["Alfalfa/Orchard Mix", 3.37, 280]];
+    const results = sold.map(([kind, tons, price]) => hay({ class: kind, current_Quantity: tons, average_Price: price }));
+    const quotes = quotesFromUsda({ results }, hayAuction);
+    expect(quotes.map((q) => [q.crop, Math.round(q.average)])).toEqual([["grass-hay", 283], ["alfalfa-hay", 301]]);
+  });
+
   it("weights good-grade hay by tons and keeps alfalfa apart from grass", () => {
     const results = [hay(), hay({ average_Price: 260, current_Quantity: 30 }), hay({ class: "Alfalfa/Grass Mix", average_Price: 240 }), hay({ quality: "Premium", average_Price: 400 }), hay({ commodity: "Straw", class: "Wheat" })];
     expect(quotesFromUsda({ results }, hayAuction).map((q) => [q.crop, q.average])).toEqual([["grass-hay", 245], ["alfalfa-hay", 240]]);
