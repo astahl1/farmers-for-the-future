@@ -16,41 +16,43 @@ export class PriceError extends Error {
   constructor(
     readonly reason: FailReason,
     readonly detail: string,
+    /** One of USDA's rows, when the prices in it weren't recognized. */
+    readonly sample?: string,
   ) {
     super(detail);
   }
 }
 
-const text = z.unknown().optional().transform((v) => (v == null ? "" : String(v).trim()));
-const number = z
-  .union([z.number(), z.string()])
-  .nullish()
-  .transform((v) => {
-    const n = v == null || v === "" ? NaN : Number(String(v).replace(/[$,]/g, ""));
-    return Number.isFinite(n) && n > 0 ? n : null;
-  });
+type Row = Record<string, unknown>;
 
-// USDA's own field names, spaces and capitals included.
-const row = z.object({
-  report_date: z.string().regex(/^\d{2}\/\d{2}\/\d{4}/),
-  commodity: text,
-  class: text,
-  price_unit: text,
-  conventional: text,
-  "sale Type": text,
-  delivery_point: text,
-  current: text,
-  avg_price: number,
-  "price Min": number,
-  "price Max": number,
-  quality: text,
-  average_Price: number,
-  price_Min: number,
-  price_Max: number,
-  current_Quantity: number,
-});
-type Row = z.output<typeof row>;
-const section = z.object({ results: z.array(z.unknown()) });
+/**
+ * USDA spells the same column differently from report to report ("price Min",
+ * "price_Min", "price_Unit", "price_unit"), so names are compared without
+ * capitals, spaces or underscores.
+ */
+const plainNames = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k.toLowerCase().replace(/[^a-z0-9]/g, ""), v]));
+
+const text = (r: Row, name: string) => (r[name] == null ? "" : String(r[name]).trim());
+
+/** The first of these columns with a number above zero; USDA leaves 0 where it has no average. */
+function amount(r: Row, ...names: string[]): number | null {
+  for (const name of names) {
+    const n = Number(text(r, name).replace(/[$,]/g, ""));
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return null;
+}
+
+/** The day a row is for, YYYY-MM-DD. */
+function dayOf(r: Row): string | null {
+  for (const name of ["reportdate", "reportbegindate", "reportenddate"]) {
+    const m = text(r, name).match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return `${m[3]}-${m[1]}-${m[2]}`;
+  }
+  return null;
+}
+
+const section = z.object({ results: z.array(z.record(z.string(), z.unknown())) });
 /** One section, or a list of them when all are asked for. */
 const response = z.union([section.transform((s) => s.results), z.array(section).transform((all) => all.flatMap((s) => s.results))]);
 
@@ -63,22 +65,27 @@ interface Bid {
   weight: number;
 }
 
-const isoFromUs = (d: string) => `${d.slice(6, 10)}-${d.slice(0, 2)}-${d.slice(3, 5)}`;
+type Priced = Omit<Bid, "date">;
 
 /** Grain bought now by country elevators. Leaves out organic, later delivery, and river, mill and barge bids. */
-function grainBid(r: Row): Bid | null {
-  const crop = ({ corn: "corn", soybeans: "soybeans", wheat: "wheat" } as const)[r.commodity.toLowerCase()];
-  if (!crop || r.avg_price == null || !/bushel/i.test(r.price_unit)) return null;
-  if (r["sale Type"] !== "Bid" || r.current !== "Yes" || r.conventional !== "Conventional" || !/^country elevator/i.test(r.delivery_point)) return null;
-  return { crop, date: isoFromUs(r.report_date), average: r.avg_price, low: r["price Min"] ?? r.avg_price, high: r["price Max"] ?? r.avg_price, weight: 1 };
+function grainBid(r: Row): Priced | null {
+  const crop = ({ corn: "corn", soybeans: "soybeans", wheat: "wheat" } as const)[text(r, "commodity").toLowerCase()];
+  const average = amount(r, "avgprice");
+  if (!crop || average == null || !/bushel/i.test(text(r, "priceunit"))) return null;
+  if (text(r, "saletype") !== "Bid" || text(r, "current") !== "Yes" || text(r, "conventional") !== "Conventional" || !/^country elevator/i.test(text(r, "deliverypoint"))) return null;
+  return { crop, average, low: amount(r, "pricemin") ?? average, high: amount(r, "pricemax") ?? average, weight: 1 };
 }
 
 /** Good-grade hay by the ton. One grade only, so a sale with more top hay in it doesn't look like a price rise. */
-function hayBid(r: Row): Bid | null {
-  if (r.commodity.toLowerCase() !== "hay" || r.average_Price == null || !/ton/i.test(r.price_unit) || r.quality !== "Good" || r.conventional === "Organic") return null;
-  const crop = /alfalfa/i.test(r.class) ? "alfalfa-hay" : /grass|timothy/i.test(r.class) ? "grass-hay" : null;
+function hayBid(r: Row): Priced | null {
+  const average = amount(r, "averageprice", "avgprice", "wtdavgprice", "weightedavgprice");
+  if (average == null || !/\bton\b/i.test(text(r, "priceunit")) || text(r, "quality").toLowerCase() !== "good") return null;
+  // Straw and stalks are in the same report, and so is organic hay when there is any.
+  if (/straw|stalk|stover|organic/i.test(["commodity", "category", "class", "conventional", "group"].map((c) => text(r, c)).join(" "))) return null;
+  const kind = text(r, "class");
+  const crop = /alfalfa/i.test(kind) ? "alfalfa-hay" : /grass|timothy/i.test(kind) ? "grass-hay" : null;
   if (!crop) return null;
-  return { crop, date: isoFromUs(r.report_date), average: r.average_Price, low: r.price_Min ?? r.average_Price, high: r.price_Max ?? r.average_Price, weight: r.current_Quantity ?? 1 };
+  return { crop, average, low: amount(r, "pricemin") ?? average, high: amount(r, "pricemax") ?? average, weight: amount(r, "currentquantity", "quantity", "qty", "volume") ?? 1 };
 }
 
 const averageOf = (bids: Bid[]) => bids.reduce((sum, b) => sum + b.average * b.weight, 0) / bids.reduce((sum, b) => sum + b.weight, 0);
@@ -88,11 +95,18 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 export function quotesFromUsda(json: unknown, source: PriceSource): Quote[] {
   const parsed = response.safeParse(json);
   if (!parsed.success) throw new PriceError("unreadable", "not a list of prices");
-  // The header section has rows too, without prices; anything that isn't a price row is passed over.
-  const rows = parsed.data.flatMap((r) => row.safeParse(r).data ?? []);
-  const bids = rows.flatMap((r) => (source.kind === "grain" ? grainBid(r) : hayBid(r)) ?? []);
+  const rows = parsed.data.map(plainNames);
+  const bids = rows.flatMap((r): Bid[] => {
+    const date = dayOf(r);
+    const bid = date && (source.kind === "grain" ? grainBid(r) : hayBid(r));
+    return bid ? [{ ...bid, date }] : [];
+  });
   // A report with rows but no usable price means USDA changed something, not that nothing was sold.
-  if (parsed.data.length > 0 && bids.length === 0) throw new PriceError("unreadable", `no usable prices in ${parsed.data.length} rows`);
+  // The columns say what, and hold only what USDA publishes.
+  if (rows.length > 0 && bids.length === 0) {
+    const widest = parsed.data.reduce((a, b) => (Object.keys(b).length > Object.keys(a).length ? b : a));
+    throw new PriceError("unreadable", `no usable prices in ${rows.length} rows`, JSON.stringify(widest).slice(0, 2000));
+  }
   return [...new Set(bids.map((b) => b.crop))].map((crop) => {
     const mine = bids.filter((b) => b.crop === crop);
     const [date, before] = [...new Set(mine.map((b) => b.date))].sort().reverse();
@@ -162,7 +176,7 @@ export async function cropPrices(): Promise<CropPrices> {
     if (r.status === "fulfilled") return r.value;
     if (!(r.reason instanceof PriceError)) throw r.reason;
     console.error(`USDA report ${SOURCES[i].id}: ${r.reason.reason}, ${r.reason.detail}`);
-    failed.push({ id: SOURCES[i].id, reason: r.reason.reason, detail: r.reason.detail });
+    failed.push({ id: SOURCES[i].id, reason: r.reason.reason, detail: r.reason.detail, sample: r.reason.sample });
     return [];
   });
   return { configured: true, demo: false, today, quotes, failed };
