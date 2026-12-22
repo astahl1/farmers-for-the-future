@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { CROP_FARMS, MILK_FARMS, suits, type FarmType } from "@/lib/farmTypes";
+import { Icon, ICONS } from "./icons";
 
 type NavItem = {
   href: string;
@@ -21,19 +22,18 @@ type NavItem = {
 
 /** Phones have room for five primary sections next to "More". */
 export const NAV: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", short: "Home", match: ["/dashboard"], icon: "M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z", primary: true },
-  { href: "/herd", label: "Herd and milk", short: "Herd", match: ["/herd"], icon: "M10 3h4v4l2.5 3.5V21h-9V10.5L10 7zM7.5 14h9", primary: true, farmTypes: MILK_FARMS },
-  { href: "/map", label: "Property", short: "Property", match: ["/map"], icon: "M4 6.5 9.5 4l5 2.5L20 4v13.5L14.5 20l-5-2.5L4 20zM9.5 4v13.5M14.5 6.5V20", primary: true },
-  { href: "/crops", label: "Crop Management", short: "Crops", match: ["/crops"], icon: "M12 20v-9M12 14c-5 0-7-2.5-7-7 5 0 7 2.5 7 7ZM12 11c0-4.5 2.5-7 7-7 0 4.5-2.5 7-7 7ZM5 20h14", farmTypes: CROP_FARMS },
-  { href: "/farm", label: "Finances", short: "Finances", match: ["/farm", "/fields"], icon: "M4 20h16M6.5 20v-6M12 20V10M17.5 20V5", primary: true, farmTypes: CROP_FARMS },
-  { href: "/tasks", label: "Workforce", short: "Work", match: ["/tasks"], icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-4 2.5-6 6.5-6 1.5 0 2.8.3 3.8.9M14.5 17.5l2.2 2.2 4.8-5.2", primary: true },
-  { href: "/inventory", label: "Inventory", short: "Inventory", match: ["/inventory"], icon: "M4 7h4l1.5-2.5h5L16 7h4v12H4zM12 9.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z", primary: true },
-  { href: "/grants", label: "Grants", short: "Grants", match: ["/grants"], icon: "M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM9 13l-1.5 7 4.5-2.5 4.5 2.5L15 13" },
+  { href: "/dashboard", label: "Dashboard", short: "Home", match: ["/dashboard"], icon: ICONS.home, primary: true },
+  { href: "/herd", label: "Herd and milk", short: "Herd", match: ["/herd"], icon: ICONS.herd, primary: true, farmTypes: MILK_FARMS },
+  { href: "/map", label: "Property", short: "Property", match: ["/map"], icon: ICONS.property, primary: true },
+  { href: "/crops", label: "Crop Management", short: "Crops", match: ["/crops"], icon: ICONS.crops, farmTypes: CROP_FARMS },
+  { href: "/farm", label: "Finances", short: "Finances", match: ["/farm", "/fields"], icon: ICONS.finances, primary: true, farmTypes: CROP_FARMS },
+  { href: "/tasks", label: "Workforce", short: "Work", match: ["/tasks"], icon: ICONS.workforce, primary: true },
+  { href: "/inventory", label: "Inventory", short: "Inventory", match: ["/inventory"], icon: ICONS.inventory, primary: true },
+  { href: "/grants", label: "Grants", short: "Grants", match: ["/grants"], icon: ICONS.grants },
 ];
 
 /** How many sections fit next to "More" on a phone. */
 const BAR_ROOM = 5;
-const MORE_ICON = "M5 12h.01M12 12h.01M19 12h.01";
 
 const isActive = (item: NavItem, path: string | null) =>
   !!path && item.match.some((m) => path === m || path.startsWith(`${m}/`));
@@ -104,7 +104,7 @@ export function NavList({ path, farmType }: { path: string | null; farmType: Far
           onClick={() => setOpen(!open)}
           className={`cursor-pointer ${tabClass(overflow.some((item) => isActive(item, path)))}`}
         >
-          <Icon d={MORE_ICON} className="lg:hidden" strokeWidth={3} />
+          <Icon d={ICONS.more} className="h-6 w-6 lg:hidden" strokeWidth={3} />
           More
         </button>
         <div
@@ -158,18 +158,10 @@ function Tab({
         onClick={onClick}
         className={tabClass(active)}
       >
-        <Icon d={item.icon} className="lg:hidden" />
+        <Icon d={item.icon} className="h-6 w-6 lg:hidden" />
         <span className="lg:hidden">{item.short}</span>
         <span className="hidden lg:inline">{item.label}</span>
       </Link>
     </div>
-  );
-}
-
-function Icon({ d, className = "", strokeWidth = 1.8 }: { d: string; className?: string; strokeWidth?: number }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`h-6 w-6 shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
   );
 }

@@ -8,9 +8,8 @@ export const BRAND = {
   /** What search results show. */
   description:
     "From crop planning and field management to finances, resource planning, and employee task management, Grow Forward™ Farming brings every aspect of your farming operation together in one platform.",
-  /** The two lines above the feature tiles on the welcome page. */
+  /** The line above the feature tiles on the welcome page. */
   platform: "Grow Forward™ Farming brings every aspect of your farming operation together in one platform.",
-  covers: "From crop planning and field management to finances, resource planning, and employee task management.",
   /** Bullets under the tagline on the welcome page. `emphasis` ends the bullet and stands out. */
   benefits: [
     {
