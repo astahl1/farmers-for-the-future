@@ -57,13 +57,6 @@
       "when": 1797906826386,
       "tag": "0007_worker_details",
       "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1797907504329,
-      "tag": "0008_herd",
-      "breakpoints": true
     }
   ]
 }
