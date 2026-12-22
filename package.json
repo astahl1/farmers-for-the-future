@@ -15,6 +15,7 @@
     "vercel-build": "node scripts/migrate.mjs && next build"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@turf/area": "^7.5.1",
     "drizzle-orm": "^0.45.4",
     "maplibre-gl": "^6.21.0",
