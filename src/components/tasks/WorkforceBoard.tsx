@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { byPriority, dueLabel, localDate, needsAssigning, type TaskBoard as Board, type TaskRow, type WorkerRow } from "@/lib/tasks";
+import { dueLabel, localDate, needsAssigning, smsLink, taskMessage, type TaskBoard as Board, type TaskRow, type WorkerRow } from "@/lib/tasks";
 import type { Forecast } from "@/lib/weather/forecast";
 import { card, primaryButton, send } from "../records/format";
 import { useGet } from "../useGet";
 import DueWeather from "./DueWeather";
 import PriorityBadge from "./PriorityBadge";
 import TaskForm, { type TaskValues } from "./TaskForm";
-import WorkerList from "./WorkerList";
+import type { WorkerValues } from "./WorkerForm";
+import Workforce from "./Workforce";
 
-export default function TaskBoard() {
+export default function WorkforceBoard() {
   const [board, setBoard] = useState<Board | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export default function TaskBoard() {
   }, []);
 
   if (loadError) return <p className="mx-auto max-w-6xl px-6 py-6 text-red-800">{loadError}</p>;
-  if (!board) return <p className="mx-auto max-w-6xl px-6 py-6 text-stone-600">Loading tasks…</p>;
+  if (!board) return <p className="mx-auto max-w-6xl px-6 py-6 text-stone-600">Loading workforce and tasks…</p>;
 
   const { workers, fields } = board;
   const setTasks = (change: (tasks: TaskRow[]) => TaskRow[]) => setBoard((b) => b && { ...b, tasks: change(b.tasks) });
@@ -46,14 +47,22 @@ export default function TaskBoard() {
     await send(`/api/tasks/${task.id}`, "DELETE");
     setTasks((ts) => ts.filter((t) => t.id !== task.id));
   };
-  const addWorker = async (name: string) => {
-    const d = await send<{ worker: WorkerRow }>("/api/workers", "POST", { name });
-    setBoard((b) => b && { ...b, workers: [...b.workers, d.worker].sort((x, y) => x.name.localeCompare(y.name)) });
-  };
+  const putWorker = (worker: WorkerRow) =>
+    setBoard(
+      (b) =>
+        b && {
+          ...b,
+          workers: [...b.workers.filter((w) => w.id !== worker.id), worker].sort((x, y) => x.name.localeCompare(y.name)),
+          tasks: b.tasks.map((t) => (t.workerId === worker.id ? { ...t, workerName: worker.name } : t)),
+        },
+    );
+  const addWorker = async (values: WorkerValues) => putWorker((await send<{ worker: WorkerRow }>("/api/workers", "POST", values)).worker);
+  const saveWorker = async (id: string, values: WorkerValues) =>
+    putWorker((await send<{ worker: WorkerRow }>(`/api/workers/${id}`, "PUT", values)).worker);
   const removeWorker = async (worker: WorkerRow) => {
     const count = open.filter((t) => t.workerId === worker.id).length;
     const after = count ? ` Their ${count} open ${count === 1 ? "task goes" : "tasks go"} back to "Needs assigning".` : "";
-    if (!window.confirm(`Remove ${worker.name} from your workers?${after}`)) return;
+    if (!window.confirm(`Remove ${worker.name} from your workers? Their contact details and certifications will be deleted.${after}`)) return;
     await send(`/api/workers/${worker.id}`, "DELETE");
     setBoard(
       (b) =>
@@ -88,16 +97,17 @@ export default function TaskBoard() {
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-forest">Tasks</h1>
-          <p className="text-stone-600">List the jobs on your farm, set what matters most, and give each one to a worker.</p>
-        </div>
-        {!adding && (
-          <button type="button" onClick={() => setAdding(true)} className={primaryButton}>
-            New task
-          </button>
-        )}
+      <div>
+        <h1 className="text-3xl font-bold text-forest">Workforce and task management</h1>
+        <p className="text-stone-600">See who is working on what, and give each job to a worker by priority.</p>
+        <p className="mt-2 flex flex-wrap gap-x-5 text-sm font-semibold text-green-900">
+          <a href="#workforce" className="inline-flex min-h-11 items-center underline">
+            {workers.length} {workers.length === 1 ? "worker" : "workers"}
+          </a>
+          <a href="#tasks" className="inline-flex min-h-11 items-center underline">
+            {unassigned.length} to assign
+          </a>
+        </p>
       </div>
 
       {error && (
@@ -109,17 +119,37 @@ export default function TaskBoard() {
         </p>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Workforce workers={workers} openTasks={open} today={today} renderTasks={list} onAdd={addWorker} onSave={saveWorker} onRemove={(w) => attempt(removeWorker(w))} />
+
+        <section id="tasks" className="min-w-0 scroll-mt-4 space-y-4" aria-labelledby="tasks-heading">
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <h2 id="tasks-heading" className="text-xl font-bold text-forest">
+              Tasks
+            </h2>
+            {!adding && (
+              <button type="button" onClick={() => setAdding(true)} className={primaryButton}>
+                New task
+              </button>
+            )}
+          </div>
+
           {adding && (
             <section className={card}>
-              <h2 className="mb-3 text-lg font-semibold">New task</h2>
+              <h3 className="mb-3 text-lg font-semibold">New task</h3>
               <TaskForm workers={workers} fields={fields} forecast={forecast} onSubmit={create} onCancel={() => setAdding(false)} />
             </section>
           )}
 
           <section className={card} aria-labelledby="unassigned-heading">
-            <Heading id="unassigned-heading" title="Needs assigning" count={unassigned.length} />
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 id="unassigned-heading" className="text-lg font-semibold">
+                Needs assigning
+              </h3>
+              <span className="shrink-0 text-sm text-stone-600">
+                {unassigned.length} {unassigned.length === 1 ? "task" : "tasks"}
+              </span>
+            </div>
             {unassigned.length > 0 ? (
               list(unassigned)
             ) : (
@@ -128,17 +158,6 @@ export default function TaskBoard() {
               </p>
             )}
           </section>
-
-          {workers.map((w) => {
-            const theirs = open.filter((t) => t.workerId === w.id).sort(byPriority);
-            if (!theirs.length) return null;
-            return (
-              <section key={w.id} className={card} aria-labelledby={`worker-${w.id}`}>
-                <Heading id={`worker-${w.id}`} title={w.name} count={theirs.length} />
-                {list(theirs)}
-              </section>
-            );
-          })}
 
           {done.length > 0 && (
             <details className={card}>
@@ -162,24 +181,9 @@ export default function TaskBoard() {
               </ul>
             </details>
           )}
-        </div>
-
-        <WorkerList workers={workers} openTasks={open} onAdd={addWorker} onRemove={(w) => attempt(removeWorker(w))} />
+        </section>
       </div>
     </main>
-  );
-}
-
-function Heading({ id, title, count }: { id: string; title: string; count: number }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <h2 id={id} className="min-w-0 break-words text-lg font-semibold">
-        {title}
-      </h2>
-      <span className="shrink-0 text-sm text-stone-600">
-        {count} {count === 1 ? "task" : "tasks"}
-      </span>
-    </div>
   );
 }
 
@@ -202,6 +206,8 @@ function TaskItem({
 }) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const worker = board.workers.find((w) => w.id === t.workerId);
+  const textable = worker?.smsConsent ? worker.phone : null;
   const due = t.dueOn ? dueLabel(t.dueOn, today) : null;
 
   const quick = async (patch: Parameters<typeof onUpdate>[0]) => {
@@ -250,6 +256,12 @@ function TaskItem({
         )}
         <DueWeather date={t.dueOn} forecast={forecast} />
         {t.notes && <p className="mt-1 whitespace-pre-line break-words text-sm text-stone-700">{t.notes}</p>}
+        {/* Computers often have no app for texts, so only phones and tablets get the link. */}
+        {textable && (
+          <a href={smsLink(textable, taskMessage(t))} className="inline-flex min-h-11 items-center text-sm font-semibold text-green-900 underline lg:hidden">
+            Text this to {t.workerName}
+          </a>
+        )}
       </div>
       <div className="flex w-full items-center gap-1 sm:w-auto">
         <select

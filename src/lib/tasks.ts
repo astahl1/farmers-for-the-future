@@ -37,7 +37,47 @@ export const taskUpdate = z.object({
   done: z.boolean().optional(),
 });
 
-export const workerCreate = z.object({ name: z.string().trim().min(1, "Enter a name.").max(80) });
+const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
+
+/** A US number typed any way, as +1 and ten digits; null if it isn't one. */
+export function normalizePhone(typed: string): string | null {
+  const digits = typed.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits) && !/[a-z]/i.test(typed) ? `+1${digits}` : null;
+}
+
+/** +15855550123 as (585) 555-0123. */
+export const formatPhone = (phone: string) => phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
+
+const phone = z.preprocess(
+  blankToNull,
+  z
+    .string()
+    .nullable()
+    .transform((v, ctx) => {
+      if (v === null) return null;
+      const normalized = normalizePhone(v);
+      if (!normalized) ctx.addIssue({ code: "custom", message: "Enter a 10-digit US phone number." });
+      return normalized;
+    }),
+);
+
+/** The whole worker form. Saving replaces everything, including the list of certifications. */
+export const workerSave = z.object({
+  name: z.string().trim().min(1, "Enter a name.").max(80),
+  phone,
+  email: z.preprocess(blankToNull, z.string().trim().max(200).pipe(z.email("Check the email address.")).nullable()),
+  /** The worker agreed to get text messages. Ignored without a phone number. */
+  smsConsent: z.boolean(),
+  certifications: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, "Name each certification.").max(120),
+        number: z.preprocess(blankToNull, z.string().trim().max(60).nullable()),
+        expiresOn: isoDate.transform((v) => v ?? null),
+      }),
+    )
+    .max(20),
+});
 
 export interface TaskRow {
   id: string;
@@ -53,9 +93,19 @@ export interface TaskRow {
   createdAt: string;
 }
 
+export interface Certification {
+  name: string;
+  number: string | null;
+  expiresOn: string | null;
+}
+
 export interface WorkerRow {
   id: string;
   name: string;
+  phone: string | null;
+  email: string | null;
+  smsConsent: boolean;
+  certifications: Certification[];
 }
 
 export interface TaskBoard {
@@ -101,3 +151,31 @@ export function dueLabel(dueOn: string, today: string): { text: string; overdue:
   if (days === 1) return { text: "Due tomorrow", overdue: false };
   return { text: `Due ${format({ weekday: "short" })}`, overdue: false };
 }
+
+/** Certifications are flagged this many days before they run out, to leave time to renew. */
+const RENEW_DAYS = 60;
+
+/** "Expired May 3", "Expires Jun 1", or null without a date; `alert` says how loudly to show it. */
+export function expiryLabel(expiresOn: string | null, today: string): { text: string; alert: "expired" | "soon" | null } | null {
+  if (!expiresOn) return null;
+  const days = (Date.parse(expiresOn) - Date.parse(today)) / 86_400_000;
+  const date = new Date(`${expiresOn}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+  return { text: `${days < 0 ? "Expired" : "Expires"} ${date}`, alert: days < 0 ? "expired" : days <= RENEW_DAYS ? "soon" : null };
+}
+
+/** The job as a short text message. The due date is spelled out, since it may be read another day. */
+export function taskMessage(t: Pick<TaskRow, "title" | "priority" | "dueOn" | "fieldName" | "notes">): string {
+  return [
+    t.title,
+    t.fieldName && `Field: ${t.fieldName}`,
+    t.dueOn &&
+      `Due ${new Date(`${t.dueOn}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" })}`,
+    (t.priority === "urgent" || t.priority === "high") && `Priority: ${t.priority}`,
+    t.notes,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Opens a new message on the phone this is tapped on, ready to send. "?&" works on both iPhone and Android. */
+export const smsLink = (phone: string, body: string) => `sms:${phone}?&body=${encodeURIComponent(body)}`;

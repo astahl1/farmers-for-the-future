@@ -259,11 +259,32 @@ export const workers = pgTable(
       .notNull()
       .references(() => farms.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    /** US number as +1 and ten digits, the form text message services need. */
+    phone: text("phone"),
+    email: text("email"),
+    /** When the farmer recorded that the worker agreed to text messages at `phone`; null means don't text. */
+    smsConsentAt: timestamp("sms_consent_at", { withTimezone: true }),
     /** Set when the worker is taken off the list; the row stays so finished tasks keep the name. */
     removedAt: timestamp("removed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("workers_farm_idx").on(t.farmId)],
+);
+
+/** A license or training a worker holds, e.g. a pesticide applicator license. */
+export const workerCertifications = pgTable(
+  "worker_certifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workerId: uuid("worker_id")
+      .notNull()
+      .references(() => workers.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** License or certificate number. */
+    number: text("number"),
+    expiresOn: date("expires_on"),
+  },
+  (t) => [index("worker_certifications_worker_idx").on(t.workerId)],
 );
 
 /** A job to do. It needs assigning while it is open and has no worker. */
