@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import AppHeader from "@/components/AppHeader";
 import FieldMap from "@/components/FieldMap";
 
-export const metadata: Metadata = { title: "Field map" };
+export const metadata: Metadata = { title: "Property" };
 
 export default function MapPage() {
   return (
