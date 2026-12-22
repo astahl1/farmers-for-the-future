@@ -1,5 +1,5 @@
 import Link from "next/link";
-import HarvestPhoto from "@/components/HarvestPhoto";
+import FarmPhoto from "@/components/FarmPhoto";
 import Logo from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 
@@ -17,9 +17,9 @@ export default function Home() {
     <>
       <div className="relative overflow-hidden bg-forest">
         {/* The photo fills the lower part and fades into the green behind the text. */}
-        <div className="absolute inset-x-0 bottom-0 h-88 sm:h-[34rem] lg:h-[44rem]">
-          <HarvestPhoto sizes="(width < 40rem) 160vw, 100vw" className="object-[78%_100%] sm:object-[50%_30%]" />
-          <div className="absolute inset-0 bg-linear-to-b from-forest to-transparent to-45% sm:via-forest/75 sm:via-35% sm:to-62%" />
+        <div className="absolute inset-x-0 bottom-0 h-[73vw] sm:h-[68vw] lg:h-[max(44rem,46vw)]">
+          <FarmPhoto sizes="(width < 64rem) 135vw, 100vw" className="object-[63%_15%]" />
+          <div className="absolute inset-0 bg-linear-to-b from-forest via-forest/65 via-16% to-transparent to-34%" />
         </div>
         <header className="relative mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Logo />
@@ -32,7 +32,7 @@ export default function Home() {
             </Link>
           </div>
         </header>
-        <div className="relative mx-auto w-full max-w-5xl px-4 pt-8 pb-80 text-center sm:px-6 sm:pb-96 lg:pt-12 lg:pb-[26rem]">
+        <div className="relative mx-auto w-full max-w-5xl px-4 pt-8 pb-[60vw] text-center sm:px-6 sm:pb-[56vw] lg:pt-12 lg:pb-[max(36rem,38vw)]">
           <h1 className="text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl lg:text-6xl">{BRAND.tagline}</h1>
           <ul className="mx-auto mt-8 max-w-4xl list-disc space-y-4 pl-6 text-left text-xl text-white marker:text-wheat sm:text-2xl">
             {BRAND.benefits.map((b) => (
@@ -70,7 +70,7 @@ export default function Home() {
               Sign in
             </Link>
           </div>
-          <p className="w-full text-sm text-sage">Harvest picture made with AI.</p>
+          <p className="w-full text-sm text-sage">Farm picture made with AI.</p>
         </div>
       </footer>
     </>
