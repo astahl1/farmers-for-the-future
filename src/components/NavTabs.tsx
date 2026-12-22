@@ -29,7 +29,7 @@ export function NavList({ path }: { path: string | null }) {
     <nav
       aria-label="Main"
       data-bottom-nav
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:static lg:flex lg:gap-1 lg:self-stretch lg:border-0 lg:bg-transparent lg:pb-0"
+      className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:static lg:flex lg:gap-1 lg:self-stretch lg:border-0 lg:bg-transparent lg:pb-0"
     >
       {NAV.map((item) => {
         const active = !!path && item.match.some((m) => path === m || path.startsWith(`${m}/`));
