@@ -38,7 +38,7 @@ export default function Dashboard({ initialWidgets }: { initialWidgets: WidgetId
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#1c2b22]">Dashboard</h1>
+          <h1 className="text-3xl font-bold text-forest">Dashboard</h1>
           <p className="text-stone-600">Your farm at a glance.</p>
         </div>
         {!draft && (

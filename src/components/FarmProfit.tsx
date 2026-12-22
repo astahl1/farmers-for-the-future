@@ -36,7 +36,7 @@ export default function FarmProfit() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#1c2b22]">Farm profit</h1>
+          <h1 className="text-3xl font-bold text-forest">Farm profit</h1>
           <p className="text-stone-600">Every field for one crop year, best profit per acre first.</p>
         </div>
         <label className="flex flex-col gap-1 text-sm font-semibold">

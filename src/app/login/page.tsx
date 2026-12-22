@@ -4,7 +4,7 @@ import AuthForm from "@/components/auth/AuthForm";
 import AuthShell from "@/components/auth/AuthShell";
 import { safeNext } from "@/lib/auth/schemas";
 
-export const metadata: Metadata = { title: "Sign in · Farmers for the Future" };
+export const metadata: Metadata = { title: "Sign in" };
 
 export default function LoginPage(props: PageProps<"/login">) {
   return (

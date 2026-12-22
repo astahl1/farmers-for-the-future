@@ -224,7 +224,7 @@ export default function FieldMap() {
           type: "symbol",
           source: "field-labels",
           layout: { "text-field": ["get", "label"], "text-font": ["Open Sans Semibold"], "text-size": 13 },
-          paint: { "text-color": "#ffffff", "text-halo-color": "#1c2b22", "text-halo-width": 1.5 },
+          paint: { "text-color": "#ffffff", "text-halo-color": "#00402d", "text-halo-width": 1.5 },
         });
 
         const draw = new TerraDraw({

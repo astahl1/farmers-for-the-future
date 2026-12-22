@@ -90,7 +90,7 @@ export default function InputLog({
         <span className="text-sm text-stone-600">{usd(total / acres)} per acre</span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-stone-200 text-left text-xs text-stone-600">

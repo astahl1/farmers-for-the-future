@@ -7,7 +7,7 @@ import { getField } from "@/db/records";
 import { isUuid } from "@/lib/api";
 import { requireAccount } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Field records · Farmers for the Future" };
+export const metadata: Metadata = { title: "Field records" };
 
 export default function FieldPage(props: PageProps<"/fields/[id]">) {
   return (
