@@ -94,13 +94,13 @@ describe("Grants.gov results", () => {
   const hit = (over: object) => ({ id: "1", number: "N", title: "T", agencyCode: "USDA-RBCS", agency: "RBCS", openDate: "12/01/2026", closeDate: "", oppStatus: "posted", ...over });
   const answer = (...oppHits: object[]) => ({ errorcode: 0, msg: "Webservice Succeeds", data: { hitCount: oppHits.length, oppHits } });
 
-  it("reads dates and titles, drops closed and overseas grants, and sorts by deadline", () => {
+  it("reads dates and titles, drops closed and long-undated ones, and sorts by deadline", () => {
     const grants = federalFromGrantsGov(
       answer(
         hit({ id: "1", title: "Undated" }),
         hit({ id: "2", title: "Food &amp; Farm &#8211; 2027", closeDate: "02/15/2027" }),
         hit({ id: "3", closeDate: "12/01/2026" }),
-        hit({ id: "4", closeDate: "03/01/2027", agencyCode: "USDA-FAS" }),
+        hit({ id: "4", openDate: "10/30/2018" }),
         hit({ id: 5, closeDate: "01/05/2027", oppStatus: "forecasted" }),
       ),
       "2026-12-22",
