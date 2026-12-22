@@ -58,11 +58,14 @@ thread.
   in an HttpOnly cookie, stored hashed in the database, good for 30 days.
   Failed sign-ins are rate limited in memory (one server only for now).
 
-- **Planting** (`/planting`): for each field, the soil temperature at about
-  2 inches and the 7-day forecast from Open-Meteo, checked against the crop
-  planned for the coming season: Plant now, Getting close (with the likely
+- **Crop Management** (`/crops`): one page for planning and planting. Each
+  field's plan for a crop year holds its crop, seed, sprays, dates and estimated
+  costs, kept apart from the actual costs on Finances. Below that, "When to
+  plant" shows each field's soil temperature at about 2 inches and the 7-day forecast from Open-Meteo, checked against the crop
+  recorded or planned for the coming season: Plant now, Getting close (with the likely
   date), Wait (too cold, too wet, cold snap or frost coming), or Off season.
-  Rules live in `src/lib/planting/rules.ts`, with tests.
+  Rules live in `src/lib/planting/rules.ts`, with tests. The old `/plans` and
+  `/planting` addresses redirect here.
 
 - **Workforce and task management** (`/tasks`, "Workforce" in the menu): the
   farm's workers, each with their open jobs, next to the jobs that still need

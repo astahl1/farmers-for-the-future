@@ -19,7 +19,7 @@ const Cost = ({ value }: { value: number | null }) =>
 
 /**
  * Every field with its status, planned crop, seed, sprays and harvest, each with
- * its estimated cost. Used by the Field plans page and the dashboard widget.
+ * its estimated cost. Used by the Crop Management page and the dashboard widget.
  */
 export default function PlanTable({
   rows,

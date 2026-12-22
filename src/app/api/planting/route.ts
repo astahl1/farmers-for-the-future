@@ -1,6 +1,7 @@
 import { plantingFields } from "@/db/planting";
 import { unauthorized } from "@/lib/api";
 import { sessionFarmId } from "@/lib/auth/session";
+import { farmToday, planningYear } from "@/lib/plans";
 import { weatherFor, WeatherError, type FieldWeather } from "@/lib/planting/weather";
 
 /**
@@ -12,9 +13,7 @@ export async function GET() {
   const farmId = await sessionFarmId();
   if (!farmId) return unauthorized();
 
-  // From August on, "the coming season" is next spring (winter wheat aside).
-  const now = new Date();
-  const year = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
+  const year = planningYear(farmToday());
   const list = await plantingFields(farmId, year);
 
   const results = await Promise.all(

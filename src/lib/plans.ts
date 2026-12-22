@@ -160,6 +160,9 @@ export function statusFromDates(
   return age <= 21 ? "planted" : "growing";
 }
 
+/** Today's date where the farms are (the pilot is New York only), not in UTC. */
+export const farmToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+
 /** The crop year a farmer is planning on this date: next year's once fall arrives. */
 export const planningYear = (today: string) => Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 9 ? 1 : 0);
 

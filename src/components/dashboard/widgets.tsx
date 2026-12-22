@@ -187,13 +187,13 @@ function PlansWidget() {
         rows={data.fields}
         onStatus={setStatus}
         action={(r) => (
-          <Link href={`/plans?field=${r.fieldId}`} className={`${link} inline-flex min-h-11 items-center whitespace-nowrap px-2`}>
+          <Link href={`/crops?field=${r.fieldId}`} className={`${link} inline-flex min-h-11 items-center whitespace-nowrap px-2`}>
             {r.plan ? "Edit plan" : "Add plan"}
             <span className="sr-only"> for {r.fieldName}</span>
           </Link>
         )}
       />
-      <More href="/plans">See field plans</More>
+      <More href="/crops">See Crop Management</More>
     </>
   );
 }
@@ -203,7 +203,9 @@ function PlantingWidget() {
   if (error && !data) return <p className="text-sm text-red-800">{error}</p>;
   if (!data) return <Note>Checking soil temperatures…</Note>;
   if (data.fields.length === 0) return <AddFields why="to get planting advice for each one." />;
-  const rows = data.fields
+  const planting = data.fields.filter((f) => !f.resting);
+  if (planting.length === 0) return <Note>Every field is resting in {data.season}.</Note>;
+  const rows = planting
     .map((f) => {
       const crop = plantable(f.plannedCrop);
       return { ...f, crop, rec: f.weather && recommend(ruleFor(crop)!, f.weather.days, f.weather.today) };
@@ -231,7 +233,7 @@ function PlantingWidget() {
           </li>
         ))}
       </ul>
-      <More href="/planting">See soil temperatures</More>
+      <More href="/crops#when-to-plant">See soil temperatures</More>
     </>
   );
 }

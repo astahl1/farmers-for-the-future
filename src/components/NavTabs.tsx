@@ -24,9 +24,8 @@ export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", short: "Home", match: ["/dashboard"], icon: "M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z", primary: true },
   { href: "/herd", label: "Herd and milk", short: "Herd", match: ["/herd"], icon: "M10 3h4v4l2.5 3.5V21h-9V10.5L10 7zM7.5 14h9", primary: true, farmTypes: MILK_FARMS },
   { href: "/map", label: "Property", short: "Property", match: ["/map"], icon: "M4 6.5 9.5 4l5 2.5L20 4v13.5L14.5 20l-5-2.5L4 20zM9.5 4v13.5M14.5 6.5V20", primary: true },
-  { href: "/plans", label: "Field plans", short: "Plans", match: ["/plans"], icon: "M6 4h12v16H6zM9 9h6M9 12.5h6M9 16h3.5", farmTypes: CROP_FARMS },
+  { href: "/crops", label: "Crop Management", short: "Crops", match: ["/crops"], icon: "M12 20v-9M12 14c-5 0-7-2.5-7-7 5 0 7 2.5 7 7ZM12 11c0-4.5 2.5-7 7-7 0 4.5-2.5 7-7 7ZM5 20h14", farmTypes: CROP_FARMS },
   { href: "/farm", label: "Finances", short: "Finances", match: ["/farm", "/fields"], icon: "M4 20h16M6.5 20v-6M12 20V10M17.5 20V5", primary: true, farmTypes: CROP_FARMS },
-  { href: "/planting", label: "Planting", short: "Planting", match: ["/planting"], icon: "M12 20v-9M12 14c-5 0-7-2.5-7-7 5 0 7 2.5 7 7ZM12 11c0-4.5 2.5-7 7-7 0 4.5-2.5 7-7 7ZM5 20h14", farmTypes: CROP_FARMS },
   { href: "/tasks", label: "Workforce", short: "Work", match: ["/tasks"], icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-4 2.5-6 6.5-6 1.5 0 2.8.3 3.8.9M14.5 17.5l2.2 2.2 4.8-5.2", primary: true },
   { href: "/inventory", label: "Inventory", short: "Inventory", match: ["/inventory"], icon: "M4 7h4l1.5-2.5h5L16 7h4v12H4zM12 9.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z", primary: true },
   { href: "/grants", label: "Grants", short: "Grants", match: ["/grants"], icon: "M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM9 13l-1.5 7 4.5-2.5 4.5 2.5L15 13" },
@@ -121,7 +120,7 @@ export function NavList({ path, farmType }: { path: string | null; farmType: Far
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex min-h-12 items-center gap-3 rounded-lg px-3 font-semibold ${
+                className={`flex min-h-12 items-center gap-3 whitespace-nowrap rounded-lg px-3 font-semibold ${
                   active ? "bg-green-50 text-green-900" : "text-stone-700 hover:bg-stone-100"
                 }`}
               >
