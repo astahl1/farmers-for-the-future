@@ -6,6 +6,7 @@ import type { FarmSummary } from "@/lib/farmSummary";
 import type { WidgetId } from "@/lib/dashboard";
 import { planCosts } from "@/lib/plans";
 import { recommend, ruleFor } from "@/lib/planting/rules";
+import GrantsWidget from "../grants/GrantsWidget";
 import { CostBars, CropTable, FarmTotals, profitClass, TotalsNote } from "../farm/summary";
 import PlanTable from "../plans/PlanTable";
 import { useFarmPlans } from "../plans/useFarmPlans";
@@ -22,6 +23,7 @@ export const WIDGET_BODY: Record<WidgetId, ComponentType> = {
   "field-plans": PlansWidget,
   planting: PlantingWidget,
   "tasks-to-assign": TasksToAssign,
+  grants: GrantsWidget,
   "records-to-finish": RecordsWidget,
   "field-profit": FieldProfitWidget,
   "crop-profit": CropProfitWidget,

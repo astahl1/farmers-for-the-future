@@ -11,6 +11,7 @@ export const NAV = [
   { href: "/farm", label: "Farm profit", short: "Profit", match: ["/farm", "/fields"], icon: "M4 20h16M6.5 20v-6M12 20V10M17.5 20V5" },
   { href: "/planting", label: "Planting", short: "Planting", match: ["/planting"], icon: "M12 20v-9M12 14c-5 0-7-2.5-7-7 5 0 7 2.5 7 7ZM12 11c0-4.5 2.5-7 7-7 0 4.5-2.5 7-7 7ZM5 20h14" },
   { href: "/tasks", label: "Tasks", short: "Tasks", match: ["/tasks"], icon: "m4 6.5 1.5 1.5L8.5 5M4 16.5 5.5 18l3-3M12 7h8M12 17h8" },
+  { href: "/grants", label: "Grants", short: "Grants", match: ["/grants"], icon: "M12 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM9 13l-1.5 7 4.5-2.5 4.5 2.5L15 13" },
 ];
 
 /** The app's main sections, with the current one highlighted. */

@@ -70,6 +70,14 @@ thread.
   assign" dashboard widget shows the same list. The forecast for the due date
   shows on each task when it is within two weeks.
 
+- **Grants** (`/grants`): grants, cost share and farm payments for New York
+  field-crop farms, nearest deadline first, checked against the farm's mapped
+  acres and crops. The list is kept by hand in `src/lib/grants/catalog.ts`, each
+  entry with its official page and the date it was checked; passed deadlines
+  show as closed on their own. Below it, open federal agriculture grants come
+  live from Grants.gov (`src/lib/grants/federal.ts`, no key). The "Grant
+  deadlines" dashboard widget shows the same list.
+
 Not yet: password reset by email, inviting a second person to a farm,
 planting alerts sent by email or text.
 
