@@ -34,20 +34,22 @@ export default function Home() {
         </header>
         <div className="relative mx-auto w-full max-w-5xl px-4 pt-8 pb-80 text-center sm:px-6 sm:pb-96 lg:pt-12 lg:pb-[26rem]">
           <h1 className="text-4xl leading-[1.08] font-bold text-balance text-white sm:text-5xl lg:text-6xl">{BRAND.tagline}</h1>
-          <p className="mx-auto mt-6 max-w-4xl text-xl text-balance text-white sm:text-2xl">{BRAND.description}</p>
-          <p className="mx-auto mt-5 max-w-3xl text-lg text-pretty text-white/90">{BRAND.detail}</p>
+          <p className="mx-auto mt-6 max-w-3xl text-lg text-balance text-white sm:text-xl">{BRAND.detail}</p>
         </div>
       </div>
 
       <main className="bg-stone-50">
-        <ul className="mx-auto grid w-full max-w-6xl gap-x-12 gap-y-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:py-20">
-          {FEATURES.map((f) => (
-            <li key={f.title}>
-              <h2 className="text-2xl font-bold text-forest">{f.title}</h2>
-              <p className="mt-2 max-w-md text-stone-700">{f.text}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+          <p className="mx-auto max-w-4xl text-center text-xl text-balance text-forest sm:text-2xl">{BRAND.description}</p>
+          <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-16">
+            {FEATURES.map((f) => (
+              <li key={f.title}>
+                <h2 className="text-2xl font-bold text-forest">{f.title}</h2>
+                <p className="mt-2 max-w-md text-stone-700">{f.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </main>
 
       <footer className="mt-auto bg-forest">

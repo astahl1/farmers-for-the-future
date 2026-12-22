@@ -5,12 +5,14 @@ export const usd = (n: number | null | undefined, digits = 0) =>
 
 export const signedUsd = (n: number | null) => (n == null ? "—" : `${n >= 0 ? "+" : "−"}${usd(Math.abs(n))}`);
 
-/** Sends JSON and returns the parsed body, throwing the server's error message on failure. */
+/** Sends JSON (or a FormData as it is) and returns the parsed body, throwing the server's error message on failure. */
 export async function send<T>(url: string, method: string, body?: unknown): Promise<T> {
+  const form = body instanceof FormData;
   const res = await fetch(url, {
     method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    // The browser sets a form's own content type.
+    headers: body === undefined || form ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined || form ? body : JSON.stringify(body),
   });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));

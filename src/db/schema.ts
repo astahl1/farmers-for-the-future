@@ -7,11 +7,18 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 /**
  * PostGIS MultiPolygon in WGS84 (lat/long). Read it with ST_AsGeoJSON and
@@ -305,6 +312,65 @@ export const tasks = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("tasks_farm_idx").on(t.farmId)],
+);
+
+/** A machine, implement or tool the farm owns. Categories and statuses are listed in src/lib/inventory.ts. */
+export const equipment = pgTable(
+  "equipment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    category: text("category").notNull(),
+    status: text("status").notNull().default("working"),
+    make: text("make"),
+    model: text("model"),
+    year: integer("year"),
+    serialNumber: text("serial_number"),
+    /** Engine or machine hours when last checked. */
+    hours: numeric("hours", { precision: 9, scale: 1 }),
+    /** What the farmer says it is worth, in dollars. */
+    value: numeric("value", { precision: 12, scale: 2 }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("equipment_farm_idx").on(t.farmId)],
+);
+
+/**
+ * Photos of equipment, oldest first; the first is the one shown in the list.
+ * The browser shrinks them before upload, so they are small enough to keep here.
+ * Never select `full` or `thumb` when listing.
+ */
+export const equipmentPhotos = pgTable(
+  "equipment_photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    equipmentId: uuid("equipment_id")
+      .notNull()
+      .references(() => equipment.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    /** JPEG, up to 1600 px on the long side. */
+    full: bytea("full").notNull(),
+    /** JPEG, up to 480 px on the long side. */
+    thumb: bytea("thumb").notNull(),
+  },
+  (t) => [index("equipment_photos_equipment_idx").on(t.equipmentId)],
+);
+
+/** How many times a farm had photos read by AI on one day (UTC), to cap the cost. */
+export const photoReads = pgTable(
+  "photo_reads",
+  {
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.farmId, t.day] })],
 );
 
 /** How many animals a dairy farm had on a day. The newest count is the current herd. */

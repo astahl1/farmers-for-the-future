@@ -91,6 +91,15 @@ thread.
   The "Herd size", "Milk production" and "Milk quality" dashboard widgets show
   the same numbers. Rules in `src/lib/herd.ts`.
 
+- **Inventory** (`/inventory`): the farm's equipment, with photos, condition,
+  serial number, hours and value. Take or choose a photo and Claude (Anthropic's
+  AI, `src/lib/inventory/readPhotos.ts`) fills in the type, make, model and
+  whatever else it can read, for the farmer to check before saving. This needs
+  `ANTHROPIC_API_KEY`; without it photos are still saved and the details are
+  typed in. Each farm can have photos read 60 times a day. The browser shrinks
+  photos before upload, and they are stored in the database
+  (`equipment_photos`).
+
 Not yet: password reset by email, inviting a second person to a farm,
 planting alerts sent by email or text.
 
@@ -132,6 +141,8 @@ weather.
    variables:
    - `DATABASE_URL`: the Transaction pooler string (the app's queries)
    - `MIGRATION_DATABASE_URL`: the Session pooler string (migrations)
+   - Optional: `ANTHROPIC_API_KEY`, to fill in equipment details from photos
+     (set a monthly spend limit in the Claude Console).
    - Optional: `OPEN_METEO_API_KEY`. Don't set the `*_DEMO_DATA` variables on the
      live site: they replace real weather, parcels and soils with made-up ones.
 3. Deploy. The `vercel-build` script applies any new migrations in `drizzle/`

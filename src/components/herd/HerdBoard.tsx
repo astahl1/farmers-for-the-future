@@ -171,7 +171,7 @@ export default function HerdBoard() {
                     <th scope="col" className={th}>Date</th>
                     <th scope="col" className={th}>Pounds</th>
                     <th scope="col" className={`${th} ${wideOnly}`}>Cows</th>
-                    <th scope="col" className={th}>Per cow per day</th>
+                    <th scope="col" className={th}>Lb per cow per day</th>
                     <th scope="col" className={`${th} ${wideOnly}`}>Butterfat</th>
                     <th scope="col" className={`${th} ${wideOnly}`}>Protein</th>
                     <th scope="col" className={`${th} ${wideOnly}`}>Cell count</th>
@@ -196,7 +196,7 @@ export default function HerdBoard() {
                         </th>
                         <td className={td}>{whole(r.pounds)}</td>
                         <td className={`${td} ${wideOnly}`}>{whole(r.cowsMilked)}</td>
-                        <td className={td}>{perCow(r).toFixed(1)} lb</td>
+                        <td className={td}>{perCow(r).toFixed(1)}</td>
                         <td className={`${td} ${wideOnly}`}>{r.fatPct === null ? "—" : `${r.fatPct.toFixed(2)}%`}</td>
                         <td className={`${td} ${wideOnly}`}>{r.proteinPct === null ? "—" : `${r.proteinPct.toFixed(2)}%`}</td>
                         <td className={`${td} ${wideOnly}`}>{r.scc === null ? "—" : whole(r.scc * 1000)}</td>
