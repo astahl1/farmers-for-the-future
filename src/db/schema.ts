@@ -12,7 +12,9 @@ import {
   timestamp,
   unique,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import type { FarmType } from "@/lib/farmTypes";
 
 const bytea = customType<{ data: Buffer }>({
   dataType() {
@@ -63,32 +65,57 @@ export const sessions = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    /** The farm this browser is looking at. Null means the account's first farm. */
+    farmId: uuid("farm_id").references((): AnyPgColumn => farms.id, { onDelete: "set null" }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
-/** The dashboard widgets a person chose, in order. No row means the defaults; ids are in src/lib/dashboard.ts. */
+/** The dashboard widgets a person chose for a farm, in order. No row means the defaults; ids are in src/lib/dashboard.ts. */
 export const dashboardLayouts = pgTable("dashboard_layouts", {
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  farmId: uuid("farm_id")
+    .notNull()
+    .references((): AnyPgColumn => farms.id, { onDelete: "cascade" }),
+  widgets: text("widgets").array().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.farmId] })]);
+
+/**
+ * A person's profile picture, a square JPEG shrunk in the browser to a few KB (src/lib/profile.ts).
+ * Its own table, so reading an account never loads the image.
+ */
+export const userPhotos = pgTable("user_photos", {
   userId: uuid("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
-  widgets: text("widgets").array().notNull(),
+  image: bytea("image").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const farms = pgTable("farms", {
   id: uuid("id").primaryKey().defaultRandom(),
-  /** The account that owns the farm. One farm per account for now. */
-  ownerId: uuid("owner_id")
-    .unique()
-    .references(() => users.id, { onDelete: "cascade" }),
+  /** The account that owns the farm. An account can own several. */
+  ownerId: uuid("owner_id").references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  type: text("type").$type<FarmType>().notNull().default("field_crops"),
+  /** The registered business name, e.g. "Taylor Road Farms LLC", when it differs from the farm's name. */
+  legalName: text("legal_name"),
+  /** US number as +1 and ten digits. */
+  phone: text("phone"),
+  street: text("street"),
+  /** Apartment, suite or PO box. */
+  street2: text("street2"),
+  city: text("city"),
   county: text("county"),
   state: text("state"),
+  zip: text("zip"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("farms_owner_idx").on(t.ownerId)]);
 
 /** A tax parcel the farm owns or rents, as found by APN or on the map. */
 export const parcels = pgTable(

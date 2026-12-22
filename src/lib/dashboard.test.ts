@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_WIDGETS, dashboardUpdate, knownWidgets, moveWidget, WIDGETS } from "./dashboard";
+import { dashboardUpdate, defaultWidgets, knownWidgets, moveWidget, WIDGETS, widgetsFor } from "./dashboard";
 
 describe("dashboard widgets", () => {
   it("has unique ids", () => {
@@ -7,7 +7,7 @@ describe("dashboard widgets", () => {
   });
 
   it("accepts any choice of known widgets, including none", () => {
-    expect(dashboardUpdate.safeParse({ widgets: DEFAULT_WIDGETS }).success).toBe(true);
+    expect(dashboardUpdate.safeParse({ widgets: defaultWidgets("field_crops") }).success).toBe(true);
     expect(dashboardUpdate.safeParse({ widgets: [] }).success).toBe(true);
   });
 
@@ -17,7 +17,14 @@ describe("dashboard widgets", () => {
   });
 
   it("drops saved widgets that no longer exist and keeps the order", () => {
-    expect(knownWidgets(["costs", "retired", "weather", "costs"])).toEqual(["costs", "weather"]);
+    expect(knownWidgets(["costs", "retired", "weather", "costs"], "field_crops")).toEqual(["costs", "weather"]);
+  });
+
+  it("leaves crop widgets off animal farms", () => {
+    expect(knownWidgets(["costs", "weather"], "dairy")).toEqual(["weather"]);
+    expect(defaultWidgets("dairy")).toEqual(["herd", "milk-quality", "milk", "weather", "tasks-to-assign", "grants"]);
+    expect(knownWidgets(["milk", "weather"], "field_crops")).toEqual(["weather"]);
+    expect(widgetsFor("mixed")).toEqual([...WIDGETS]);
   });
 
   it("moves a widget and stops at the ends", () => {

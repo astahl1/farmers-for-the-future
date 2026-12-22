@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { accountForToken, createSession, deleteSession, type Account } from "@/db/users";
+import { cache } from "react";
+import { accountForToken, createSession, deleteSession, setSessionFarm, type Account } from "@/db/users";
 
 /** Also read by src/proxy.ts, which only checks that the cookie is present. */
 export const SESSION_COOKIE = "fff_session";
@@ -23,11 +24,17 @@ export async function endSession() {
   jar.delete(SESSION_COOKIE);
 }
 
-/** The signed-in account, or null. */
-export async function currentAccount(): Promise<Account | null> {
+/** Show this farm in this browser from now on. Check that the account owns it first. */
+export async function selectFarm(farmId: string) {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (token) await setSessionFarm(token, farmId);
+}
+
+/** The signed-in account and the farm it is looking at, or null. Looked up once per page. */
+export const currentAccount = cache(async (): Promise<Account | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   return token ? accountForToken(token) : null;
-}
+});
 
 /** For pages: the signed-in account, or a redirect to the sign-in page. */
 export async function requireAccount(next?: string): Promise<Account> {
