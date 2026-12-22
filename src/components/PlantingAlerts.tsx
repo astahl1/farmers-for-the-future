@@ -81,7 +81,8 @@ export default function PlantingAlerts({ version }: { version: number }) {
   const source = rows.find((r) => r.weather)?.weather?.source;
 
   return (
-    <section ref={section} id="when-to-plant" aria-labelledby="planting-heading" className="mt-3 scroll-mt-20 space-y-5">
+    // The minimum height lets a link scroll all the way here while the forecast is still loading.
+    <section ref={section} id="when-to-plant" aria-labelledby="planting-heading" className="mt-3 min-h-dvh scroll-mt-20 space-y-5">
       <div>
         <h2 id="planting-heading" className="text-2xl font-bold text-forest">When to plant</h2>
         <p className="text-stone-600">
