@@ -8,7 +8,7 @@ import { planCosts } from "@/lib/plans";
 import { recommend, ruleFor } from "@/lib/planting/rules";
 import GrantsWidget from "../grants/GrantsWidget";
 import { CostBars, CropTable, FarmTotals, profitClass, TotalsNote } from "../farm/summary";
-import { HerdSizeWidget, MilkQualityWidget, MilkWidget } from "../herd/widgets";
+import { HerdSizeWidget, MilkIncomeWidget, MilkQualityWidget, MilkWidget } from "../herd/widgets";
 import PlanTable from "../plans/PlanTable";
 import { useFarmPlans } from "../plans/useFarmPlans";
 import { ORDER, plantable, STATUS, type PlantingData } from "../PlantingAlerts";
@@ -32,6 +32,7 @@ export const WIDGET_BODY: Record<WidgetId, ComponentType> = {
   herd: HerdSizeWidget,
   milk: MilkWidget,
   "milk-quality": MilkQualityWidget,
+  "milk-income": MilkIncomeWidget,
 };
 
 const link = "font-semibold text-green-900 hover:underline";

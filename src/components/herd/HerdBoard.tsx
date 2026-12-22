@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { HERD_GROUPS, herdTotal, perCow, shortDate, whole, type HerdCount, type HerdData, type MilkRecord } from "@/lib/herd";
+import { firstDay, HERD_GROUPS, herdTotal, perCow, shortDate, whole, type DairyRate, type HerdCount, type HerdData, type MilkRecord } from "@/lib/herd";
 import { localDate } from "@/lib/tasks";
-import { card, primaryButton, send } from "../records/format";
-import { HerdFigures, MilkFigures, QualityFigures } from "./figures";
-import { HerdCountForm, MilkForm } from "./forms";
+import { card, primaryButton, send, usd } from "../records/format";
+import { HerdFigures, MarginFigures, MilkFigures, QualityFigures } from "./figures";
+import { HerdCountForm, MilkForm, RateForm } from "./forms";
 import MilkChart from "./MilkChart";
 
 const RANGES = [
@@ -25,7 +25,7 @@ const wideOnly = "hidden sm:table-cell";
 export default function HerdBoard() {
   const [data, setData] = useState<HerdData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  /** The form that is open: a new count, new milk, or the id of the milk record being edited. */
+  /** The form that is open: a new count, new milk, a new price, or the id of the milk record being edited. */
   const [form, setForm] = useState<string | null>(null);
   const [range, setRange] = useState(30);
   const [showAll, setShowAll] = useState(false);
@@ -37,7 +37,7 @@ export default function HerdBoard() {
 
   if (!data) return <p className={`mx-auto max-w-6xl px-6 py-6 ${error ? "text-red-800" : "text-stone-600"}`}>{error ?? "Loading your herd…"}</p>;
 
-  const { counts, milk } = data;
+  const { counts, milk, rates } = data;
   const today = localDate(new Date());
   const close = () => setForm(null);
   const saved = async () => {
@@ -55,6 +55,7 @@ export default function HerdBoard() {
     }
   };
   const removeCount = (c: HerdCount) => remove(`the herd count from ${shortDate(c.countedOn)}`, `/api/herd/counts/${c.id}`);
+  const removeRate = (r: DairyRate) => remove(`the milk price and feed cost from ${shortDate(r.startsOn)}`, `/api/herd/rates/${r.id}`);
   const removeMilk = (r: MilkRecord) => remove(`the milk recorded on ${shortDate(r.recordedOn)}`, `/api/herd/milk/${r.id}`);
 
   return (
@@ -153,6 +154,42 @@ export default function HerdBoard() {
 
       {milk.length > 0 && (
         <>
+          <section className={card} aria-labelledby="income-heading">
+            <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+              <h2 id="income-heading" className="text-lg font-semibold">
+                Milk income less feed
+              </h2>
+              {form !== "rate" && (
+                <button type="button" className={primaryButton} onClick={() => setForm("rate")}>
+                  {rates.length ? "Update prices" : "Add prices"}
+                </button>
+              )}
+            </div>
+            {form === "rate" && (
+              <div className="mb-5 border-b border-stone-200 pb-5">
+                <RateForm latest={rates[0]} firstMilk={firstDay(milk[milk.length - 1])} today={today} onSaved={saved} onCancel={close} />
+              </div>
+            )}
+            <MarginFigures milk={milk} rates={rates} />
+            {rates.length > 0 && (
+              <details className="mt-3 border-t border-stone-200 text-sm">
+                <summary className="min-h-11 cursor-pointer content-center font-semibold">Prices used ({rates.length})</summary>
+                <ul className="divide-y divide-stone-200">
+                  {rates.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between gap-2 py-1">
+                      <span>
+                        <span className="font-semibold">From {shortDate(r.startsOn)}</span>: milk {usd(r.milkPrice, 2)} per 100 lb, feed {usd(r.feedCost, 2)} per cow per day
+                      </span>
+                      <button type="button" onClick={() => removeRate(r)} aria-label={`Delete prices from ${shortDate(r.startsOn)}`} className={`${rowButton} text-stone-500 hover:text-red-800`}>
+                        Delete
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
+
           <section className={card} aria-labelledby="quality-heading">
             <h2 id="quality-heading" className="mb-3 text-lg font-semibold">
               Latest milk test

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { HERD_GROUPS, MAX_PICKUP_DAYS, perCow, type HerdCount, type MilkRecord } from "@/lib/herd";
+import { HERD_GROUPS, MAX_PICKUP_DAYS, perCow, type DairyRate, type HerdCount, type MilkRecord } from "@/lib/herd";
 import { inputClass, labelClass, primaryButton, send } from "../records/format";
 
 /** Runs a save, then `onSaved`. Keeps the form open with the reason when it fails. */
@@ -146,6 +146,40 @@ export function MilkForm({
           <input type="number" inputMode="numeric" min={1} step={1} value={form.scc} onChange={set("scc")} className={inputClass} />
         </label>
       </fieldset>
+      <Buttons busy={busy} error={error} onCancel={onCancel} />
+    </form>
+  );
+}
+
+/** Milk price and feed cost from a day on. Starts from the latest ones. */
+export function RateForm({ latest, firstMilk, today, onSaved, onCancel }: { latest?: DairyRate; firstMilk?: string; today: string; onSaved: () => Promise<void>; onCancel: () => void }) {
+  const [form, setForm] = useState({
+    milkPrice: latest ? latest.milkPrice.toFixed(2) : "",
+    feedCost: latest ? latest.feedCost.toFixed(2) : "",
+    // The first price covers the milk already recorded; later ones start today.
+    startsOn: latest ? today : (firstMilk ?? today),
+  });
+  const { busy, error, save } = useSave(onSaved);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  return (
+    <form onSubmit={(e) => save(e, () => send("/api/herd/rates", "POST", form))} aria-label="Milk price and feed cost" className="grid max-w-2xl gap-4 sm:grid-cols-3">
+      <label className={labelClass}>
+        Milk price ($ per 100 lb)
+        <input type="number" inputMode="decimal" min={0.01} max={200} step={0.01} value={form.milkPrice} onChange={set("milkPrice")} className={inputClass} required autoFocus />
+      </label>
+      <label className={labelClass}>
+        Feed ($ per cow per day)
+        <input type="number" inputMode="decimal" min={0.01} max={200} step={0.01} value={form.feedCost} onChange={set("feedCost")} className={inputClass} required />
+      </label>
+      <label className={labelClass}>
+        Starting
+        <input type="date" value={form.startsOn} max={today} onChange={set("startsOn")} className={inputClass} required />
+      </label>
+      <p className="col-span-full text-sm text-stone-600">
+        Use the price your milk check pays after deductions. For feed, count milking cows only: a month&apos;s feed cost, divided by the days and by the cows. Both stay in
+        use until the next ones you add.
+      </p>
       <Buttons busy={busy} error={error} onCancel={onCancel} />
     </form>
   );

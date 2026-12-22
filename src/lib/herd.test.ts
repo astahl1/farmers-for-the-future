@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, averageMilk, herdCountSave, herdTotal, latestQuality, milkByDay, milkSave, overlaps, perCow, weekOfMilk, type MilkRecord } from "./herd";
+import { addDays, averageMilk, dairyRateSave, feedMargin, herdCountSave, herdTotal, latestQuality, milkByDay, milkSave, overlaps, perCow, recentMargins, weekOfMilk, type DairyRate, type MilkRecord } from "./herd";
 
 const record = (recordedOn: string, pounds: number, extra: Partial<MilkRecord> = {}): MilkRecord => ({
   id: recordedOn,
@@ -106,5 +106,41 @@ describe("herdCountSave", () => {
     const base = { countedOn: "2026-05-04", milking: 1, dry: 0, heifers: 0, calves: 0 };
     expect(herdCountSave.safeParse({ ...base, dry: -1 }).success).toBe(false);
     expect(herdCountSave.safeParse({ ...base, dry: 1.5 }).success).toBe(false);
+  });
+});
+
+describe("milk income less feed", () => {
+  const rate = (startsOn: string, milkPrice: number, feedCost: number): DairyRate => ({ id: startsOn, startsOn, milkPrice, feedCost });
+
+  it("takes feed off milk income, per cow and for the herd", () => {
+    const m = feedMargin(milkByDay([record("2026-05-04", 16_000, { days: 2 })], "2026-05-04", 2), [rate("2026-01-01", 20, 7)])!;
+    expect(m).toEqual({ milkPerCow: 16, feedPerCow: 7, marginPerCow: 9, total: 1800, daysCounted: 2 });
+  });
+
+  it("uses the prices in force each day and skips days before the first", () => {
+    const days = milkByDay([record("2026-05-02", 8000), record("2026-05-03", 8000), record("2026-05-04", 8000)], "2026-05-04", 3);
+    const m = feedMargin(days, [rate("2026-05-04", 25, 8), rate("2026-05-03", 20, 7)])!;
+    expect(m.daysCounted).toBe(2);
+    expect(m.total).toBe(900 + 1200);
+    expect(feedMargin(days, [rate("2026-06-01", 20, 7)])).toBeNull();
+    expect(feedMargin(days, [])).toBeNull();
+  });
+
+  it("can be a loss", () => {
+    expect(feedMargin(milkByDay([record("2026-05-04", 2000)], "2026-05-04", 1), [rate("2026-01-01", 15, 8)])!.marginPerCow).toBe(-5);
+  });
+
+  it("splits the latest 7 days from the 7 before", () => {
+    const records = Array.from({ length: 30 }, (_, i) => record(addDays("2026-05-30", -i), i < 7 ? 8000 : 7000));
+    const m = recentMargins(records, [rate("2026-01-01", 20, 7)])!;
+    expect([m.week.marginPerCow, m.before!.marginPerCow, m.month.daysCounted]).toEqual([9, 7, 30]);
+    expect(recentMargins([], [])).toBeNull();
+  });
+
+  it("needs both a price and a feed cost", () => {
+    const good = { startsOn: "2026-05-04", milkPrice: "21.50", feedCost: "7.25" };
+    expect(dairyRateSave.parse(good)).toEqual({ startsOn: "2026-05-04", milkPrice: 21.5, feedCost: 7.25 });
+    expect(dairyRateSave.safeParse({ ...good, feedCost: "" }).success).toBe(false);
+    expect(dairyRateSave.safeParse({ ...good, milkPrice: "2150" }).success).toBe(false);
   });
 });

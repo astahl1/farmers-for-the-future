@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { weekOfMilk, type HerdData } from "@/lib/herd";
 import { useGet } from "../useGet";
-import { HerdFigures, MilkFigures, QualityFigures } from "./figures";
+import { HerdFigures, MarginFigures, MilkFigures, QualityFigures } from "./figures";
 import MilkChart from "./MilkChart";
 
 function HerdWidget({ children }: { children: (data: HerdData) => ReactNode }) {
@@ -46,3 +46,5 @@ export const MilkWidget = () => (
 );
 
 export const MilkQualityWidget = () => <HerdWidget>{(d) => (d.milk.length ? <QualityFigures milk={d.milk} /> : NO_MILK)}</HerdWidget>;
+
+export const MilkIncomeWidget = () => <HerdWidget>{(d) => (d.milk.length ? <MarginFigures milk={d.milk} rates={d.rates} /> : NO_MILK)}</HerdWidget>;

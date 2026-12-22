@@ -62,13 +62,24 @@ export const milkSave = z.object({
   ),
 });
 
+const dollars = (message: string) =>
+  z.preprocess((v) => blankToNull(v) ?? NaN, z.coerce.number(message).min(0.01, message).max(200, message).transform((n) => Math.round(n * 100) / 100));
+
+export const dairyRateSave = z.object({
+  startsOn: pastDate,
+  milkPrice: dollars("Enter the milk price in dollars per 100 pounds."),
+  feedCost: dollars("Enter the feed cost in dollars per milking cow per day."),
+});
+
+export type DairyRate = z.infer<typeof dairyRateSave> & { id: string };
 export type HerdCount = z.infer<typeof herdCountSave> & { id: string };
 export type MilkRecord = z.infer<typeof milkSave> & { id: string };
 
-/** Both lists are newest first. */
+/** Every list is newest first. */
 export interface HerdData {
   counts: HerdCount[];
   milk: MilkRecord[];
+  rates: DairyRate[];
 }
 
 export const herdTotal = (c: Record<HerdGroup, number>) => HERD_GROUPS.reduce((sum, g) => sum + c[g.key], 0);
@@ -125,6 +136,45 @@ export function weekOfMilk(records: MilkRecord[]) {
   const end = records.reduce((max, r) => (r.recordedOn > max ? r.recordedOn : max), "");
   const days = milkByDay(records, end, 14);
   return { end, now: averageMilk(days.slice(7))!, before: averageMilk(days.slice(0, 7)) };
+}
+
+export interface FeedMargin {
+  /** Dollars per milking cow per day. */
+  milkPerCow: number;
+  feedPerCow: number;
+  marginPerCow: number;
+  /** Dollars for the whole milking herd, over all the days counted. */
+  total: number;
+  /** Days with both milk and a price. */
+  daysCounted: number;
+}
+
+/**
+ * Milk income less feed for the milking cows. Each day uses the price and feed
+ * cost in force that day; days before the first ones are left out. `rates` is
+ * newest first.
+ */
+export function feedMargin(days: MilkDay[], rates: DairyRate[]): FeedMargin | null {
+  let [income, feed, cowDays, daysCounted] = [0, 0, 0, 0];
+  for (const d of days) {
+    const rate = rates.find((r) => r.startsOn <= d.date);
+    if (d.pounds === null || !rate) continue;
+    income += (d.pounds / 100) * rate.milkPrice;
+    feed += d.cows! * rate.feedCost;
+    cowDays += d.cows!;
+    daysCounted++;
+  }
+  if (daysCounted === 0) return null;
+  return { milkPerCow: income / cowDays, feedPerCow: feed / cowDays, marginPerCow: (income - feed) / cowDays, total: income - feed, daysCounted };
+}
+
+/** The margin for the 7 and the 30 days up to the newest milk record, and for the 7 days before the latest 7. */
+export function recentMargins(records: MilkRecord[], rates: DairyRate[]) {
+  if (records.length === 0) return null;
+  const end = records.reduce((max, r) => (r.recordedOn > max ? r.recordedOn : max), "");
+  const days = milkByDay(records, end, 30);
+  const [week, before, month] = [days.slice(23), days.slice(16, 23), days].map((d) => feedMargin(d, rates));
+  return week && month ? { end, week, before, month } : null;
 }
 
 /** The newest test result of each kind; a milk test doesn't always come back with every number. */
