@@ -9,7 +9,7 @@ export default function AuthShell({ title, children }: { title: string; children
     <div className="grid flex-1 grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
       <div className="relative overflow-hidden bg-forest px-4 py-3 sm:px-6 lg:p-10">
         <div className="absolute inset-0 hidden lg:block">
-          <FarmPhoto sizes="(width < 64rem) 1px, 90vw" className="object-[58%_50%]" />
+          <FarmPhoto sizes="(width < 64rem) 1px, 90vw" className="object-[50%_50%]" />
           <div className="absolute inset-0 bg-linear-to-b from-forest via-forest/75 via-30% to-transparent to-60%" />
         </div>
         <Link href="/" className="relative inline-block">
