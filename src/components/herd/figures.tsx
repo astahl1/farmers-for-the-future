@@ -1,4 +1,5 @@
-import { HERD_GROUPS, herdTotal, latestQuality, SCC_LIMIT, shortDate, weekOfMilk, whole, type HerdCount, type MilkRecord } from "@/lib/herd";
+import { usd } from "../records/format";
+import { HERD_GROUPS, herdTotal, latestQuality, recentMargins, SCC_LIMIT, shortDate, weekOfMilk, whole, type DairyRate, type HerdCount, type MilkRecord } from "@/lib/herd";
 
 const Figure = ({ label, value, unit, children }: { label: string; value: string; unit?: string; children?: React.ReactNode }) => (
   <div className="min-w-0">
@@ -25,6 +26,42 @@ export function HerdFigures({ count }: { count: HerdCount }) {
     </>
   );
 }
+
+/** Milk income less feed. It is not full profit, and says so. */
+export function MarginFigures({ milk, rates }: { milk: MilkRecord[]; rates: DairyRate[] }) {
+  const m = recentMargins(milk, rates);
+  if (!m) {
+    return (
+      <p className="text-sm text-stone-600">
+        {rates.length === 0
+          ? "Add your milk price and feed cost to see what each cow earns over her feed."
+          : `Your first price starts ${shortDate(rates[rates.length - 1].startsOn)}, after your latest milk record. Add milk from then on, or an earlier price.`}
+      </p>
+    );
+  }
+  const { week, before, month } = m;
+  const diff = before && Math.round((week.marginPerCow - before.marginPerCow) * 100) / 100;
+  return (
+    <>
+      <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+        <Figure label="Per cow per day" value={dollars(week.marginPerCow)}>
+          {usd(week.milkPerCow, 2)} of milk less {usd(week.feedPerCow, 2)} of feed
+          {diff !== null && <span className="block">{diff === 0 ? "Same as the 7 days before" : `${diff > 0 ? "Up" : "Down"} ${usd(Math.abs(diff), 2)} on the 7 days before`}</span>}
+        </Figure>
+        <Figure label="All milking cows, latest 30 days" value={dollars(month.total, 0)}>
+          {month.daysCounted < 30 && `From ${month.daysCounted} ${month.daysCounted === 1 ? "day" : "days"} with milk and a price`}
+        </Figure>
+      </dl>
+      <p className="mt-3 text-sm text-stone-600">
+        Per cow is the average for the 7 days to {shortDate(m.end)}. This isn&apos;t full profit: labor, vet, loans and feed for dry cows, heifers and calves aren&apos;t
+        taken off.
+      </p>
+    </>
+  );
+}
+
+/** Dollars with a minus sign for a loss. */
+const dollars = (n: number, digits = 2) => `${Number(n.toFixed(digits)) < 0 ? "−" : ""}${usd(Math.abs(n), digits)}`;
 
 /** "Up 3% on the 7 days before", judged on the rounded number people see. */
 function change(now: number, before: number | undefined) {

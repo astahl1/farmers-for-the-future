@@ -88,8 +88,11 @@ thread.
   pickup (a pickup can cover up to 7 days, and its milk is spread evenly over
   them). Shows pounds per day and per cow for the latest 7 days against the 7
   before, a chart, and the latest butterfat, protein and somatic cell count.
-  The "Herd size", "Milk production" and "Milk quality" dashboard widgets show
-  the same numbers. Rules in `src/lib/herd.ts`.
+  With a milk price ($ per 100 lb) and a feed cost ($ per milking cow per day),
+  each dated and in force until the next, it also shows milk income less feed per
+  cow. That is not full profit, and the page says what is left out. The "Herd
+  size", "Milk income less feed", "Milk production" and "Milk quality" dashboard
+  widgets show the same numbers. Rules in `src/lib/herd.ts`.
 
 - **Inventory** (`/inventory`): the farm's equipment, with photos, condition,
   serial number, hours and value. Take or choose a photo and Claude (Anthropic's

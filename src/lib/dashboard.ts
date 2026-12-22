@@ -32,6 +32,7 @@ export const WIDGETS = [
   { id: "herd", title: "Herd size", description: "Milking cows, dry cows, heifers and calves.", farmTypes: MILK_FARMS },
   { id: "milk", title: "Milk production", description: "Milk per day and per cow, with the last 30 days.", wide: true, farmTypes: MILK_FARMS },
   { id: "milk-quality", title: "Milk quality", description: "Latest butterfat, protein and somatic cell count.", farmTypes: MILK_FARMS },
+  { id: "milk-income", title: "Milk income less feed", description: "What each milking cow earns over her feed.", farmTypes: MILK_FARMS },
 ] as const satisfies readonly WidgetInfo[];
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];
@@ -39,7 +40,7 @@ export type WidgetId = (typeof WIDGETS)[number]["id"];
 const IDS = WIDGETS.map((w) => w.id) as [WidgetId, ...WidgetId[]];
 
 /** What a new farm shows until someone saves their own choice; each farm gets the ones that suit its type. */
-const DEFAULTS: WidgetId[] = ["herd", "milk-quality", "milk", "farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "grants", "records-to-finish"];
+const DEFAULTS: WidgetId[] = ["herd", "milk-income", "milk", "milk-quality", "farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "grants", "records-to-finish"];
 
 export const widgetInfo = (id: WidgetId): WidgetInfo => WIDGETS.find((w) => w.id === id)!;
 

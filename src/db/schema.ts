@@ -438,3 +438,20 @@ export const milkRecords = pgTable(
   },
   (t) => [unique("milk_records_farm_date_unique").on(t.farmId, t.recordedOn)],
 );
+
+/** What a dairy farm is paid for milk and spends on feed, from a day on until the next row. */
+export const dairyRates = pgTable(
+  "dairy_rates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    farmId: uuid("farm_id")
+      .notNull()
+      .references(() => farms.id, { onDelete: "cascade" }),
+    startsOn: date("starts_on").notNull(),
+    /** Dollars per hundredweight (100 lb) of milk, after deductions. */
+    milkPrice: numeric("milk_price", { precision: 6, scale: 2, mode: "number" }).notNull(),
+    /** Dollars of feed per milking cow per day. */
+    feedCost: numeric("feed_cost", { precision: 6, scale: 2, mode: "number" }).notNull(),
+  },
+  (t) => [unique("dairy_rates_farm_date_unique").on(t.farmId, t.startsOn)],
+);

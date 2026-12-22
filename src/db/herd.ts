@@ -1,25 +1,28 @@
 import { and, desc, eq, getTableColumns, gte, lte, ne } from "drizzle-orm";
 import type { z } from "zod";
-import { addDays, firstDay, MAX_PICKUP_DAYS, overlaps, shortDate, type HerdData, type herdCountSave, type milkSave } from "@/lib/herd";
+import { addDays, firstDay, MAX_PICKUP_DAYS, overlaps, shortDate, type dairyRateSave, type HerdData, type herdCountSave, type milkSave } from "@/lib/herd";
 import { db } from "./index";
-import { farms, herdCounts, milkRecords } from "./schema";
+import { dairyRates, farms, herdCounts, milkRecords } from "./schema";
 
 /** More than a year of daily records. */
 const MILK_SHOWN = 400;
 const COUNTS_SHOWN = 60;
+const RATES_SHOWN = 60;
 
 /** Thrown when a record covers a day that already has milk recorded. */
 export class MilkOverlapError extends Error {}
 
 const { farmId: _countFarm, ...countColumns } = getTableColumns(herdCounts);
 const { farmId: _milkFarm, ...milkColumns } = getTableColumns(milkRecords);
+const { farmId: _rateFarm, ...rateColumns } = getTableColumns(dairyRates);
 
 export async function herdData(farmId: string): Promise<HerdData> {
-  const [counts, milk] = await Promise.all([
+  const [counts, milk, rates] = await Promise.all([
     db.select(countColumns).from(herdCounts).where(eq(herdCounts.farmId, farmId)).orderBy(desc(herdCounts.countedOn)).limit(COUNTS_SHOWN),
     db.select(milkColumns).from(milkRecords).where(eq(milkRecords.farmId, farmId)).orderBy(desc(milkRecords.recordedOn)).limit(MILK_SHOWN),
+    db.select(rateColumns).from(dairyRates).where(eq(dairyRates.farmId, farmId)).orderBy(desc(dairyRates.startsOn)).limit(RATES_SHOWN),
   ]);
-  return { counts, milk };
+  return { counts, milk, rates };
 }
 
 /** Saves the count for a day, replacing one already saved for it. */
@@ -78,5 +81,22 @@ export async function deleteMilk(farmId: string, id: string): Promise<boolean> {
     .delete(milkRecords)
     .where(and(eq(milkRecords.id, id), eq(milkRecords.farmId, farmId)))
     .returning({ id: milkRecords.id });
+  return rows.length > 0;
+}
+
+/** Saves the milk price and feed cost from a day on, replacing ones already saved for that day. */
+export async function saveDairyRate(farmId: string, input: z.infer<typeof dairyRateSave>) {
+  const { startsOn, ...rate } = input;
+  await db
+    .insert(dairyRates)
+    .values({ farmId, startsOn, ...rate })
+    .onConflictDoUpdate({ target: [dairyRates.farmId, dairyRates.startsOn], set: rate });
+}
+
+export async function deleteDairyRate(farmId: string, id: string): Promise<boolean> {
+  const rows = await db
+    .delete(dairyRates)
+    .where(and(eq(dairyRates.id, id), eq(dairyRates.farmId, farmId)))
+    .returning({ id: dairyRates.id });
   return rows.length > 0;
 }

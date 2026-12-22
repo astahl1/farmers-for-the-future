@@ -78,6 +78,13 @@
       "when": 1797907764564,
       "tag": "0010_herd",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797907969759,
+      "tag": "0011_dairy_rates",
+      "breakpoints": true
     }
   ]
 }
