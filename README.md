@@ -88,13 +88,16 @@ thread.
   live from Grants.gov (`src/lib/grants/federal.ts`, no key). The "Grant
   deadlines" dashboard widget shows the same list.
 
-- **Crop prices** (dashboard widget): the latest corn, soybean, wheat and hay
-  prices from USDA Market News, each with its place, date and change, next to the
-  farm's own break-even for the crop. USDA's state grain reports leave out New
-  York, so it uses Ohio (daily), Pennsylvania (weekly) and the New Holland, PA
-  hay auction (weekly); the list is in `src/lib/prices/prices.ts`. Prices are
-  asked for again after two hours, and one that is too old is marked. This needs
-  a free `USDA_MARKET_NEWS_API_KEY`. The data is public domain; credit USDA.
+- **Commodity prices** (dashboard widget, on every type of farm): the latest
+  prices from USDA Market News for crops, milk, eggs, cattle, hogs, lambs and
+  goats, and what fertilizer and diesel cost, each with its place, date and
+  change. Crops also show the farm's own break-even. Each person picks which ones
+  they see on each farm (`price_choices`); a new farm starts with what suits its
+  type. The list of commodities and USDA reports, the nearest to New York, is in
+  `src/lib/prices/prices.ts`, and how each report is read in
+  `src/lib/prices/usda.ts`. Prices are asked for again after two hours, and one
+  that is too old is marked. This needs a free `USDA_MARKET_NEWS_API_KEY`. The
+  data is public domain; credit USDA.
 
 - **Herd and milk** (`/herd`, dairy and mixed farms): head counts of milking
   cows, dry cows, heifers and calves by date, and milk by day or by bulk tank
@@ -167,7 +170,7 @@ To try parcel lookup without network access to the state service, set
 `PARCEL_DEMO_DATA=1` in `.env.local` and search Steuben County for `123.00-1-5`.
 Set `SOIL_DEMO_DATA=1` for made-up soils when the USDA service can't be reached.
 Set `WEATHER_DEMO_DATA=1` to see the planting page with made-up early-May
-weather, and `PRICE_DEMO_DATA=1` for made-up crop prices.
+weather, and `PRICE_DEMO_DATA=1` for made-up commodity prices.
 
 
 ## Deploy to Vercel + Supabase
@@ -181,7 +184,7 @@ weather, and `PRICE_DEMO_DATA=1` for made-up crop prices.
    - `MIGRATION_DATABASE_URL`: the Session pooler string (migrations)
    - Optional: `ANTHROPIC_API_KEY`, to fill in equipment details from photos
      (set a monthly spend limit in the Claude Console).
-   - Optional: `USDA_MARKET_NEWS_API_KEY`, for crop prices. Free: sign in at
+   - Optional: `USDA_MARKET_NEWS_API_KEY`, for commodity prices. Free: sign in at
      mymarketnews.ams.usda.gov and copy the API key from your profile.
    - Optional: `OPEN_METEO_API_KEY`. Don't set the `*_DEMO_DATA` variables on the
      live site: they replace real weather, parcels and soils with made-up ones.

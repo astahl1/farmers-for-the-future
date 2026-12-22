@@ -85,6 +85,18 @@ export const dashboardLayouts = pgTable("dashboard_layouts", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.userId, t.farmId] })]);
 
+/** The commodities a person picked for a farm's price widget. No row means the ones that suit the farm; ids are in src/lib/prices/prices.ts. */
+export const priceChoices = pgTable("price_choices", {
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  farmId: uuid("farm_id")
+    .notNull()
+    .references((): AnyPgColumn => farms.id, { onDelete: "cascade" }),
+  commodities: text("commodities").array().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.farmId] })]);
+
 /**
  * A person's profile picture, a square JPEG shrunk in the browser to a few KB (src/lib/profile.ts).
  * Its own table, so reading an account never loads the image.
