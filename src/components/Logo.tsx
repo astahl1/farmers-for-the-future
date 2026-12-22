@@ -16,12 +16,3 @@ export default function Logo() {
     </svg>
   );
 }
-
-/** The tagline, broken across lines only between its three sentences. */
-export function Tagline() {
-  return BRAND.tagline.split(/(?<=\.) /).map((sentence) => (
-    <span key={sentence}>
-      <span className="whitespace-nowrap">{sentence}</span>{" "}
-    </span>
-  ));
-}
