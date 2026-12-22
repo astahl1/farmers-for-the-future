@@ -21,6 +21,7 @@ export interface WidgetInfo {
 export const WIDGETS = [
   { id: "farm-totals", title: "Season totals", description: "Acres planted, revenue, costs and net profit.", wide: true, farmTypes: CROP_FARMS },
   { id: "weather", title: "Weather forecast", description: "Today and the next two weeks: temperature, rain, wind and soil temperature.", wide: true },
+  { id: "crop-prices", title: "Crop prices", description: "What buyers pay for corn, soybeans, wheat and hay, next to your break-even.", wide: true, farmTypes: CROP_FARMS },
   { id: "field-plans", title: "Fields and plans", description: "Every field's status, planned crop, seed, sprays and dates, with estimated costs.", wide: true, farmTypes: CROP_FARMS },
   { id: "planting", title: "When to plant", description: "Which fields are ready to plant, and which should wait.", farmTypes: CROP_FARMS },
   { id: "tasks-to-assign", title: "Tasks to assign", description: "Jobs without a worker, most pressing first." },
@@ -40,7 +41,7 @@ export type WidgetId = (typeof WIDGETS)[number]["id"];
 const IDS = WIDGETS.map((w) => w.id) as [WidgetId, ...WidgetId[]];
 
 /** What a new farm shows until someone saves their own choice; each farm gets the ones that suit its type. */
-const DEFAULTS: WidgetId[] = ["herd", "milk-income", "milk", "milk-quality", "farm-totals", "field-plans", "weather", "tasks-to-assign", "planting", "grants", "records-to-finish"];
+const DEFAULTS: WidgetId[] = ["herd", "milk-income", "milk", "milk-quality", "farm-totals", "crop-prices", "field-plans", "weather", "tasks-to-assign", "planting", "grants", "records-to-finish"];
 
 export const widgetInfo = (id: WidgetId): WidgetInfo => WIDGETS.find((w) => w.id === id)!;
 

@@ -86,6 +86,14 @@ thread.
   live from Grants.gov (`src/lib/grants/federal.ts`, no key). The "Grant
   deadlines" dashboard widget shows the same list.
 
+- **Crop prices** (dashboard widget): the latest corn, soybean, wheat and hay
+  prices from USDA Market News, each with its place, date and change, next to the
+  farm's own break-even for the crop. USDA's state grain reports leave out New
+  York, so it uses Ohio (daily), Pennsylvania (weekly) and the New Holland, PA
+  hay auction (weekly); the list is in `src/lib/prices/prices.ts`. Prices are
+  asked for again after two hours, and one that is too old is marked. This needs
+  a free `USDA_MARKET_NEWS_API_KEY`. The data is public domain; credit USDA.
+
 - **Herd and milk** (`/herd`, dairy and mixed farms): head counts of milking
   cows, dry cows, heifers and calves by date, and milk by day or by bulk tank
   pickup (a pickup can cover up to 7 days, and its milk is spread evenly over
@@ -150,7 +158,7 @@ To try parcel lookup without network access to the state service, set
 `PARCEL_DEMO_DATA=1` in `.env.local` and search Steuben County for `123.00-1-5`.
 Set `SOIL_DEMO_DATA=1` for made-up soils when the USDA service can't be reached.
 Set `WEATHER_DEMO_DATA=1` to see the planting page with made-up early-May
-weather.
+weather, and `PRICE_DEMO_DATA=1` for made-up crop prices.
 
 
 ## Deploy to Vercel + Supabase
@@ -164,6 +172,8 @@ weather.
    - `MIGRATION_DATABASE_URL`: the Session pooler string (migrations)
    - Optional: `ANTHROPIC_API_KEY`, to fill in equipment details from photos
      (set a monthly spend limit in the Claude Console).
+   - Optional: `USDA_MARKET_NEWS_API_KEY`, for crop prices. Free: sign in at
+     mymarketnews.ams.usda.gov and copy the API key from your profile.
    - Optional: `OPEN_METEO_API_KEY`. Don't set the `*_DEMO_DATA` variables on the
      live site: they replace real weather, parcels and soils with made-up ones.
 3. Deploy. The `vercel-build` script applies any new migrations in `drizzle/`
