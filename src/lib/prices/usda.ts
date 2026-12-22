@@ -46,9 +46,9 @@ function amount(r: Row, ...names: string[]): number | null {
   return null;
 }
 
-/** The day a row is for, YYYY-MM-DD. */
+/** The day a row is for, YYYY-MM-DD: the last one when the report covers a week, so it doesn't look a week old when it comes out. */
 function dayOf(r: Row): string | null {
-  for (const name of ["reportdate", "reportbegindate", "reportenddate"]) {
+  for (const name of ["reportenddate", "reportdate", "reportbegindate"]) {
     const m = text(r, name).match(/^(\d{2})\/(\d{2})\/(\d{4})/);
     if (m) return `${m[3]}-${m[1]}-${m[2]}`;
   }
@@ -115,9 +115,14 @@ function cattleBid(r: Row): Priced | null {
   return kind === "dairy cows" && /^boner/i.test(grade(r)) ? priced("cull-cows", r, head(r)) : null;
 }
 
-const hogBid = (r: Row) => (unitIs(r, /cwt/i) && ordinary(r) && /^barrows/i.test(text(r, "class")) ? priced("hogs", r, head(r)) : null);
+// Hogs, lambs and kids each keep to one range of weights: others sell for a very different price
+// a pound, so a sale with more of them would look like a price change.
 
-/** One range of weights each, because light animals sell for much more a pound. */
+function hogBid(r: Row): Priced | null {
+  const market = unitIs(r, /cwt/i) && ordinary(r) && /^barrows/i.test(text(r, "class")) && pounds(r) >= 240 && pounds(r) < 350;
+  return market ? priced("hogs", r, head(r)) : null;
+}
+
 function sheepBid(r: Row): Priced | null {
   if (!ordinary(r)) return null;
   const kind = text(r, "class");
