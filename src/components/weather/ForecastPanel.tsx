@@ -177,7 +177,7 @@ function PlaceLine(props: { place: ForecastPlace; hasForecast: boolean; onSaved:
           <>
             {place.unusedZip ? `We couldn't look up ZIP code ${place.unusedZip}. ` : ""}
             Enter a ZIP code or{" "}
-            <Link href="/map" className="font-semibold text-green-900 underline">
+            <Link href="/map?view=map" className="font-semibold text-green-900 underline">
               add a field on the map
             </Link>{" "}
             to get your forecast.

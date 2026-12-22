@@ -448,7 +448,7 @@ export default function FieldMap() {
         />
       </div>
 
-      <aside className="w-full lg:w-96 shrink-0 border-t lg:border-t-0 lg:border-l border-stone-200 bg-white p-5 flex flex-col gap-4 overflow-y-auto">
+      <aside id="add-field" className="w-full lg:w-96 shrink-0 border-t lg:border-t-0 lg:border-l border-stone-200 bg-white p-5 flex flex-col gap-4 overflow-y-auto">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-semibold">Fields</h2>
           <span className="text-sm text-stone-600">

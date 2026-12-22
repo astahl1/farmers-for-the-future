@@ -53,7 +53,7 @@ const More = ({ href, children }: { href: string; children: ReactNode }) => (
 
 const AddFields = ({ why }: { why: string }) => (
   <Note>
-    <Link href="/map" className="font-semibold text-green-900 underline">
+    <Link href="/map?view=map" className="font-semibold text-green-900 underline">
       Add your fields on the map
     </Link>{" "}
     {why}
