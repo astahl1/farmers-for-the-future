@@ -22,7 +22,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-linear-to-b from-forest via-forest/65 via-16% to-transparent to-34%" />
         </div>
         <header className="relative mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Logo />
+          <Logo className="w-72 sm:w-80 lg:w-96" />
           <div className="flex w-full gap-3 sm:w-auto">
             <Link href="/signup" className={`${button} bg-wheat text-stone-900 hover:bg-amber-300`}>
               Create your farm account
@@ -61,7 +61,7 @@ export default function Home() {
 
       <footer className="mt-auto bg-forest">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-5 px-4 py-8 sm:px-6">
-          <Logo />
+          <Logo className="w-48 sm:w-55" />
           <div className="flex flex-wrap items-center gap-6 font-semibold text-sage">
             <Link href="/signup" className="hover:text-white hover:underline">
               Create an account

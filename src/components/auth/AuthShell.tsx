@@ -13,7 +13,7 @@ export default function AuthShell({ title, children }: { title: string; children
           <div className="absolute inset-0 bg-linear-to-b from-forest via-forest/75 via-30% to-transparent to-60%" />
         </div>
         <Link href="/" className="relative inline-block">
-          <Logo />
+          <Logo className="w-72 lg:w-96" />
         </Link>
         <p className="relative mt-14 hidden max-w-md text-4xl leading-tight font-bold text-balance text-white lg:block">{BRAND.tagline}</p>
       </div>
