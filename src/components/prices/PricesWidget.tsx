@@ -19,8 +19,10 @@ import {
   type PriceUnit,
   type Quote,
 } from "@/lib/prices/prices";
+import { Icon } from "../icons";
 import { primaryButton, send, usd } from "../records/format";
 import { useGet } from "../useGet";
+import { COMMODITY_ICONS } from "./icons";
 
 const digits = (unit: PriceUnit) => (unit === "ton" || unit === "head" ? 0 : 2);
 const sourceOf = (id: number) => SOURCES.find((s) => s.id === id)!;
@@ -134,6 +136,7 @@ function Picker({ chosen, onSaved, onCancel }: { chosen: CommodityId[]; onSaved:
                   checked={draft.includes(c.id)}
                   onChange={(e) => setDraft(e.target.checked ? [...draft, c.id] : draft.filter((id) => id !== c.id))}
                 />
+                <Icon d={COMMODITY_ICONS[c.id]} className="h-6 w-6 text-green-900" strokeWidth={1.5} />
                 {c.label}
               </label>
             ))}
@@ -157,12 +160,15 @@ function Picker({ chosen, onSaved, onCancel }: { chosen: CommodityId[]; onSaved:
   );
 }
 
-function Prices(props: { commodity: Commodity; quotes: Quote[]; failed: boolean; today: string; farm: FarmSummary | undefined }) {
+function Prices(props: { commodity: Commodity & { id: CommodityId }; quotes: Quote[]; failed: boolean; today: string; farm: FarmSummary | undefined }) {
   const { commodity: c, quotes, failed, today, farm } = props;
   const even = farm ? breakEvenFor(c, farm) : null;
   return (
     <li className="border-b border-stone-200 py-3">
-      <h4 className="font-semibold">{c.label}</h4>
+      <h4 className="flex items-center gap-2 font-semibold">
+        <Icon d={COMMODITY_ICONS[c.id]} className="h-7 w-7 text-green-900" strokeWidth={1.5} />
+        {c.label}
+      </h4>
       {c.note && <p className="text-sm text-stone-600">{c.note}</p>}
       {even && farm && <YourBreakEven even={even} year={farm.year} unit={c.unit} />}
       {quotes.length === 0 ? (
