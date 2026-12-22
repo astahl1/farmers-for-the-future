@@ -19,6 +19,7 @@ type NavItem = {
 /** Phones have room for five primary sections next to "More". */
 export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", short: "Home", match: ["/dashboard"], icon: "M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z", primary: true },
+  { href: "/herd", label: "Herd and milk", short: "Herd", match: ["/herd"], icon: "M10 3h4v4l2.5 3.5V21h-9V10.5L10 7zM7.5 14h9" },
   { href: "/map", label: "Field map", short: "Map", match: ["/map"], icon: "M4 6.5 9.5 4l5 2.5L20 4v13.5L14.5 20l-5-2.5L4 20zM9.5 4v13.5M14.5 6.5V20", primary: true },
   { href: "/plans", label: "Field plans", short: "Plans", match: ["/plans"], icon: "M6 4h12v16H6zM9 9h6M9 12.5h6M9 16h3.5" },
   { href: "/farm", label: "Farm finances", short: "Finances", match: ["/farm", "/fields"], icon: "M4 20h16M6.5 20v-6M12 20V10M17.5 20V5", primary: true },

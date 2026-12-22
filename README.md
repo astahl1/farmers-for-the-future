@@ -83,6 +83,14 @@ thread.
   live from Grants.gov (`src/lib/grants/federal.ts`, no key). The "Grant
   deadlines" dashboard widget shows the same list.
 
+- **Herd and milk** (`/herd`, dairy and mixed farms): head counts of milking
+  cows, dry cows, heifers and calves by date, and milk by day or by bulk tank
+  pickup (a pickup can cover up to 7 days, and its milk is spread evenly over
+  them). Shows pounds per day and per cow for the latest 7 days against the 7
+  before, a chart, and the latest butterfat, protein and somatic cell count.
+  The "Herd size", "Milk production" and "Milk quality" dashboard widgets show
+  the same numbers. Rules in `src/lib/herd.ts`.
+
 Not yet: password reset by email, inviting a second person to a farm,
 planting alerts sent by email or text.
 

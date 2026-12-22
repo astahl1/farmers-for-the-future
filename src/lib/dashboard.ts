@@ -26,6 +26,9 @@ export const WIDGETS = [
   { id: "field-profit", title: "Profit by field", description: "Your fields ranked by profit per acre." },
   { id: "crop-profit", title: "Profit by crop", description: "How each crop compares, per acre and in total." },
   { id: "costs", title: "Costs per planted acre", description: "Where the money goes: seed, fertilizer, sprays, labor and land." },
+  { id: "herd", title: "Herd size", description: "Milking cows, dry cows, heifers and calves." },
+  { id: "milk", title: "Milk production", description: "Milk per day and per cow, with the last 30 days.", wide: true },
+  { id: "milk-quality", title: "Milk quality", description: "Latest butterfat, protein and somatic cell count." },
 ] as const satisfies readonly WidgetInfo[];
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];
