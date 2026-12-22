@@ -9,7 +9,7 @@ const FARMING =
 /** The logo for dark green backgrounds. src/app/icon.svg is its last D. */
 export default function Logo() {
   return (
-    <svg viewBox="2 -76 905 156" className="h-auto w-48 sm:w-55" role="img" aria-label={BRAND.name}>
+    <svg viewBox="2 -76 905 156" className="h-auto w-48 max-w-full sm:w-55" role="img" aria-label={BRAND.name}>
       {/* Even-odd filling is what cuts the arrow and the letters' holes out. */}
       <path d={GROW_FORWARD} className="fill-white" fillRule="evenodd" />
       <path d={FARMING} className="fill-sage" fillRule="evenodd" />
